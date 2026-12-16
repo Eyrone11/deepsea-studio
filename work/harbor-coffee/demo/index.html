@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Harbor Coffee — Roasted by the sea (demo)</title>
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root { --paper:#f6f1e8; --ink:#2a1d14; --muted:#7a6a5c; --line:#e3d9ca; --rust:#b5532a; --sea:#1f4e5a; --card:#fffaf2; }
+  * { box-sizing:border-box; margin:0; padding:0 }
+  body { font-family:Inter,system-ui,sans-serif; background:var(--paper); color:var(--ink); line-height:1.5 }
+  button,input,select { font:inherit; color:inherit }
+  .demo { background:#fff3d6; color:#7a5200; font-size:12.5px; text-align:center; padding:6px; border-bottom:1px solid #efdcaa }
+  .wrap { width:min(1120px,92%); margin:0 auto }
+  header { display:flex; justify-content:space-between; align-items:center; padding:1.2rem 0 }
+  .logo { font-family:Fraunces,serif; font-weight:700; font-size:1.5rem; letter-spacing:-.02em }
+  .logo span { color:var(--rust) }
+  nav { display:flex; gap:1.6rem; align-items:center; font-size:.95rem }
+  nav a { color:inherit; text-decoration:none } nav a:hover { color:var(--rust) }
+  .cartbtn { background:var(--ink); color:var(--paper); border:0; border-radius:999px; padding:.55rem 1rem; cursor:pointer; font-weight:600 }
+  .cartbtn b { background:var(--rust); border-radius:999px; padding:0 .45rem; margin-left:.35rem; font-size:.8rem }
+  .hero { display:grid; grid-template-columns:1.1fr .9fr; gap:3rem; align-items:center; padding:3rem 0 4rem; border-bottom:1px solid var(--line) }
+  .hero h1 { font-family:Fraunces,serif; font-size:clamp(2.6rem,5.5vw,4.6rem); line-height:1; letter-spacing:-.03em }
+  .hero h1 em { color:var(--sea) }
+  .hero p { color:var(--muted); font-size:1.1rem; margin:1.25rem 0 1.75rem; max-width:470px }
+  .btn { background:var(--rust); color:#fff; border:0; border-radius:999px; padding:.85rem 1.4rem; font-weight:600; cursor:pointer }
+  .btn--ghost { background:transparent; color:var(--ink); border:1px solid var(--ink) }
+  .hero__art { aspect-ratio:1; border-radius:50%; background:radial-gradient(circle at 35% 30%,#2f6b78,#173a43); position:relative; overflow:hidden }
+  .hero__art svg { position:absolute; inset:0; width:100%; height:100% }
+  .bar { display:flex; justify-content:space-between; align-items:center; gap:1rem; margin:3rem 0 1.5rem; flex-wrap:wrap }
+  .bar h2 { font-family:Fraunces,serif; font-size:2rem }
+  .chips { display:flex; gap:.5rem; flex-wrap:wrap }
+  .chip { border:1px solid var(--line); background:var(--card); border-radius:999px; padding:.4rem .9rem; cursor:pointer; font-size:.9rem }
+  .chip[aria-pressed=true] { background:var(--ink); color:var(--paper); border-color:var(--ink) }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.25rem; padding-bottom:4rem }
+  .prod { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:1.1rem; display:flex; flex-direction:column }
+  .bag { aspect-ratio:4/3; border-radius:12px; display:grid; place-items:center; margin-bottom:1rem }
+  .bag { overflow:hidden } .bag img { width:100%; height:100%; object-fit:cover; display:block }
+  .line .sw img { width:100%; height:100%; object-fit:cover; border-radius:10px; display:block }
+  .prod h3 { font-family:Fraunces,serif; font-size:1.3rem }
+  .prod .notes { color:var(--muted); font-size:.9rem; margin:.25rem 0 .75rem; flex:1 }
+  .meta { display:flex; gap:.4rem; flex-wrap:wrap; margin-bottom:.9rem }
+  .tag { font-size:.75rem; background:var(--paper); border:1px solid var(--line); border-radius:999px; padding:.15rem .55rem; color:var(--muted) }
+  .buy { display:flex; justify-content:space-between; align-items:center }
+  .price { font-weight:600; font-size:1.1rem }
+  .add { background:var(--ink); color:var(--paper); border:0; border-radius:999px; padding:.5rem .95rem; cursor:pointer; font-weight:600; font-size:.9rem }
+  .add.added { background:var(--sea) }
+  /* drawer */
+  .scrim { position:fixed; inset:0; background:rgba(42,29,20,.4); opacity:0; pointer-events:none; transition:.3s; z-index:20 }
+  .drawer { position:fixed; top:0; right:0; height:100%; width:min(420px,100%); background:var(--paper); z-index:21; transform:translateX(100%); transition:.35s ease; display:flex; flex-direction:column; box-shadow:-20px 0 60px -30px rgba(0,0,0,.4) }
+  .open .scrim { opacity:1; pointer-events:auto } .open .drawer { transform:none }
+  .drawer__head { display:flex; justify-content:space-between; align-items:center; padding:1.25rem 1.5rem; border-bottom:1px solid var(--line) }
+  .drawer__head h2 { font-family:Fraunces,serif } .x { background:none; border:0; font-size:1.5rem; cursor:pointer }
+  .items { flex:1; overflow:auto; padding:1rem 1.5rem }
+  .line { display:grid; grid-template-columns:48px 1fr auto; gap:.8rem; align-items:center; padding:.8rem 0; border-bottom:1px solid var(--line) }
+  .line .sw { width:48px; height:48px; border-radius:10px }
+  .qty { display:flex; align-items:center; gap:.4rem; margin-top:.25rem } .qty button { width:26px; height:26px; border-radius:50%; border:1px solid var(--line); background:var(--card); cursor:pointer }
+  .foot { padding:1.25rem 1.5rem; border-top:1px solid var(--line); display:grid; gap:.75rem }
+  .ship { font-size:.85rem; color:var(--muted) } .ship i { display:block; height:6px; background:var(--line); border-radius:9px; margin-top:.4rem; overflow:hidden } .ship i b { display:block; height:100%; background:var(--sea); transition:width .3s }
+  .total { display:flex; justify-content:space-between; font-weight:600; font-size:1.1rem }
+  .checkout { display:grid; gap:.6rem } .checkout input { border:1px solid var(--line); border-radius:10px; padding:.7rem .85rem; background:var(--card) }
+  .empty { color:var(--muted); text-align:center; padding:3rem 0 }
+  .done { text-align:center; padding:3rem 1.5rem } .done h3 { font-family:Fraunces,serif; font-size:1.6rem; margin-bottom:.5rem }
+  .open-now { font-size:.92rem; margin-top:1.25rem } .open-now b.on { color:#2f8a5b } .open-now b.off { color:var(--rust) }
+  .menu { padding-bottom:1rem; border-bottom:1px solid var(--line) }
+  .menu__note { color:var(--muted); font-size:.92rem; margin:-.75rem 0 1.5rem }
+  .menu__list { columns:2; column-gap:3rem; padding-bottom:3rem }
+  .mi { display:flex; align-items:baseline; gap:.6rem; padding:.85rem 0; border-bottom:1px dashed var(--line); break-inside:avoid }
+  .mi div { display:grid } .mi b { font-family:Fraunces,serif; font-size:1.15rem; font-weight:500 } .mi div span { color:var(--muted); font-size:.85rem }
+  .mi i { flex:1; border-bottom:1px dotted #c8b9a4; transform:translateY(-4px); min-width:20px }
+  .mp { font-weight:600 }
+  .add--sm { width:30px; height:30px; padding:0; border-radius:50%; align-self:center }
+  .visit { display:grid; grid-template-columns:1fr 1fr; gap:3rem; padding:4rem 0; border-top:1px solid var(--line) }
+  .visit h2 { font-family:Fraunces,serif; font-size:2rem; margin-bottom:.75rem } .addr { font-size:1.1rem; margin-bottom:1.5rem }
+  .hours { width:100%; border-collapse:collapse } .hours td { padding:.55rem 0; border-bottom:1px solid var(--line) } .hours td:last-child { text-align:right }
+  .hours tr.today td { font-weight:600; color:var(--sea) }
+  @media (max-width:820px){ .menu__list{columns:1} .visit{grid-template-columns:1fr} }
+  footer { border-top:1px solid var(--line); padding:2rem 0; color:var(--muted); font-size:.9rem }
+  @media (max-width:820px){ .hero{grid-template-columns:1fr} .hero__art{max-width:320px} .grid{grid-template-columns:1fr 1fr} nav a{display:none} }
+  @media (max-width:520px){ .grid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="demo">Demo project by deep.sea — Harbor Coffee is a fictional café. No real orders or payments are taken.</div>
+<div class="wrap">
+  <header>
+    <div class="logo">Harbor<span>.</span>Coffee</div>
+    <nav><a href="#menu">Menu</a><a href="#shop">Beans</a><a href="#visit">Visit us</a>
+      <button class="cartbtn" id="openCart">Order <b id="count">0</b></button></nav>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1>Roasted where the <em>tide</em> comes in.</h1>
+      <p>A small café and roastery in a tin shed on the harbour wall. Espresso, slow filter and fresh bakes every morning, and our beans to take home.</p>
+      <div style="display:flex;gap:.75rem;flex-wrap:wrap"><button class="btn" onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'})">See the menu</button><button class="btn btn--ghost" onclick="document.getElementById('visit').scrollIntoView({behavior:'smooth'})">Opening hours</button></div>
+      <p class="open-now" id="openNow"></p>
+    </div>
+    <div class="hero__art" aria-hidden="true">
+      <svg viewBox="0 0 400 400">
+        <circle cx="290" cy="110" r="34" fill="#f2c27a" opacity=".9"/>
+        <path d="M0 250 Q 50 235 100 250 T 200 250 T 300 250 T 400 250 V400 H0Z" fill="#0f2d35"/>
+        <path d="M0 280 Q 50 265 100 280 T 200 280 T 300 280 T 400 280 V400 H0Z" fill="#0b2228"/>
+        <path d="M120 250 L170 175 L170 250 Z" fill="#f6f1e8"/><path d="M175 250 L175 185 L215 250 Z" fill="#e9dcc6"/>
+        <path d="M105 252 H230 L215 270 H120 Z" fill="#b5532a"/>
+      </svg>
+    </div>
+  </section>
+
+  <section id="menu" class="menu">
+    <div class="bar"><h2>Café menu</h2><div class="chips" id="menuTabs"></div></div>
+    <p class="menu__note">Order ahead and pick up at the hatch. Oat, soy or almond milk +40p. Extra shot +60p.</p>
+    <div class="menu__list" id="menuList"></div>
+  </section>
+
+  <section id="shop">
+    <div class="bar">
+      <h2>Beans to take home</h2>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+  <section id="visit" class="visit">
+    <div><h2>Visit us</h2><p class="addr">The Tin Shed, North Harbour Wall<br />Saltmouth (a made-up town)</p>
+      <p class="menu__note">Walk-ins welcome. Dogs welcome. Laptops welcome until noon.</p></div>
+    <table class="hours" id="hours"></table>
+  </section>
+  <footer>© 2026 Harbor Coffee (fictional) · A demo by deep.sea</footer>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" aria-label="Your order">
+  <div class="drawer__head"><h2>Your order</h2><button class="x" id="closeCart" aria-label="Close">×</button></div>
+  <div class="items" id="items"></div>
+  <div class="foot" id="foot"></div>
+</aside>
+
+<script>
+const products = [
+  { id:"tide", name:"Low Tide", roast:"Light", origin:"Ethiopia", notes:"Peach, jasmine and a clean, bright finish.", price:14, color:"#e9b872" },
+  { id:"breakwater", name:"Breakwater", roast:"Medium", origin:"Colombia", notes:"Milk chocolate, red apple, caramel.", price:13, color:"#c9773f" },
+  { id:"lighthouse", name:"Lighthouse", roast:"Medium", origin:"Guatemala", notes:"Toffee, orange peel, cocoa nib.", price:13, color:"#d8925a" },
+  { id:"fogbank", name:"Fog Bank", roast:"Decaf", origin:"Peru", notes:"Brown sugar and almond. All flavour, no jitters.", price:14, color:"#9fb3b8" },
+  { id:"stormglass", name:"Storm Glass", roast:"Dark", origin:"Sumatra", notes:"Dark chocolate, cedar, molasses.", price:12, color:"#5b3a29" },
+  { id:"harbourblend", name:"Harbour Blend", roast:"Medium", origin:"Brazil & Colombia", notes:"Our everyday espresso. Nutty, sweet and forgiving.", price:11, color:"#a4623a" },
+];
+const menu = [
+  { cat:"Coffee", id:"esp", name:"Espresso", desc:"Harbour Blend, double shot", price:2.4, icon:"☕" },
+  { cat:"Coffee", id:"mac", name:"Macchiato", desc:"Espresso with a spoon of foam", price:2.7, icon:"☕" },
+  { cat:"Coffee", id:"flat", name:"Flat white", desc:"Double shot, silky milk, 6 oz", price:3.4, icon:"☕" },
+  { cat:"Coffee", id:"lat", name:"Latte", desc:"Double shot, lots of milk, 10 oz", price:3.6, icon:"☕" },
+  { cat:"Coffee", id:"cap", name:"Cappuccino", desc:"Double shot, thick foam, cocoa dust", price:3.5, icon:"☕" },
+  { cat:"Coffee", id:"filt", name:"Batch filter", desc:"This week's single origin, free refill", price:3.0, icon:"🫖" },
+  { cat:"Coffee", id:"cold", name:"Cold brew on tap", desc:"Steeped 18 hours, served over ice", price:3.8, icon:"🧊" },
+  { cat:"Tea & other", id:"chai", name:"Sea-salt chai", desc:"Spiced black tea, steamed milk, pinch of salt", price:3.6, icon:"🍵" },
+  { cat:"Tea & other", id:"tea", name:"Pot of tea", desc:"Breakfast, Earl Grey or mint", price:2.8, icon:"🫖" },
+  { cat:"Tea & other", id:"choc", name:"Hot chocolate", desc:"70% dark, whipped or plain", price:3.5, icon:"🍫" },
+  { cat:"Tea & other", id:"oj", name:"Fresh orange juice", desc:"Squeezed to order", price:3.2, icon:"🍊" },
+  { cat:"Bakery", id:"croi", name:"Butter croissant", desc:"Baked here every morning", price:2.9, icon:"🥐" },
+  { cat:"Bakery", id:"bun", name:"Cardamom bun", desc:"Our most-asked-about bake", price:3.3, icon:"🥯" },
+  { cat:"Bakery", id:"toast", name:"Sourdough toast", desc:"Salted butter and marmalade", price:4.2, icon:"🍞" },
+  { cat:"Bakery", id:"banana", name:"Banana bread", desc:"Toasted, with brown butter", price:3.4, icon:"🍌" },
+  { cat:"Bakery", id:"sand", name:"Crab sandwich", desc:"Local crab, lemon mayo, brown bread (from 11:00)", price:7.5, icon:"🥪" },
+];
+const hours = [["Monday","07:30","15:00"],["Tuesday","07:30","15:00"],["Wednesday","07:30","15:00"],["Thursday","07:30","15:00"],["Friday","07:30","16:00"],["Saturday","08:00","16:00"],["Sunday","09:00","14:00"]];
+let menuCat = "Coffee";
+const find = (id) => products.find((p) => p.id === id) || menu.find((m) => m.id === id);
+function renderMenu() {
+  $("#menuTabs").innerHTML = ["Coffee","Tea & other","Bakery"].map((c) => `<button class="chip" aria-pressed="${c===menuCat}" data-cat="${c}">${c}</button>`).join("");
+  $("#menuList").innerHTML = menu.filter((m) => m.cat === menuCat).map((m) => `
+    <div class="mi"><div><b>${m.name}</b><span>${m.desc}</span></div><i></i>
+      <span class="mp">${money(m.price)}</span><button class="add add--sm" data-add="${m.id}" aria-label="Add ${m.name}">+</button></div>`).join("");
+}
+function renderHours() {
+  const d = new Date(), today = (d.getDay() + 6) % 7, mins = d.getHours()*60 + d.getMinutes();
+  const toM = (t) => { const [h,m] = t.split(":").map(Number); return h*60+m; };
+  $("#hours").innerHTML = hours.map(([day,o,c],i) => `<tr class="${i===today?"today":""}"><td>${day}</td><td>${o} – ${c}</td></tr>`).join("");
+  const [,o,c] = hours[today], open = mins >= toM(o) && mins < toM(c);
+  $("#openNow").innerHTML = `<b class="${open?"on":"off"}">●</b> ${open ? `Open now · until ${c}` : `Closed now · opens ${mins < toM(o) ? "today at "+o : "tomorrow at "+hours[(today+1)%7][1]}`}`;
+}
+const FREE_SHIP = 35;
+const $ = (s) => document.querySelector(s);
+let filter = "All";
+let cart = JSON.parse(localStorage.getItem("harbor-cart") || "{}");
+const save = () => localStorage.setItem("harbor-cart", JSON.stringify(cart));
+const money = (n) => "£" + n.toFixed(2);
+const bag = (c) => `<svg viewBox="0 0 100 120"><path d="M18 22 H82 L90 112 H10 Z" fill="${c}"/><path d="M18 22 L30 8 H70 L82 22" fill="${c}" opacity=".75"/><rect x="30" y="50" width="40" height="30" rx="3" fill="#fffaf2"/><path d="M36 66 q7 -6 14 0 t14 0" stroke="#1f4e5a" stroke-width="3" fill="none"/></svg>`;
+
+function renderChips() {
+  $("#chips").innerHTML = ["All","Light","Medium","Dark","Decaf"].map((r) => `<button class="chip" aria-pressed="${r===filter}" data-r="${r}">${r}</button>`).join("");
+}
+function renderGrid() {
+  $("#grid").innerHTML = products.filter((p) => filter==="All" || p.roast===filter).map((p) => `
+    <article class="prod">
+      <div class="bag" style="background:${p.color}22"><img src="img/beans/${p.id}.jpg" alt="${p.name} coffee beans" loading="lazy" width="800" height="600"></div>
+      <h3>${p.name}</h3><p class="notes">${p.notes}</p>
+      <div class="meta"><span class="tag">${p.roast}</span><span class="tag">${p.origin}</span><span class="tag">250 g</span></div>
+      <div class="buy"><span class="price">${money(p.price)}</span><button class="add" data-add="${p.id}">Add to bag</button></div>
+    </article>`).join("");
+}
+function renderCart(done) {
+  const lines = Object.entries(cart).filter(([,q]) => q>0);
+  const n = lines.reduce((s,[,q]) => s+q, 0);
+  $("#count").textContent = n;
+  if (done) {
+    $("#items").innerHTML = `<div class="done"><h3>Order placed — thank you!</h3><p class="ship">Pickup at the hatch in about 10 minutes. (This is a demo, so nothing will actually be made. In a real café you'd get a confirmation now.)</p></div>`;
+    $("#foot").innerHTML = ""; return;
+  }
+  if (!lines.length) { $("#items").innerHTML = `<p class="empty">Nothing here yet. Add something from the menu or the beans.</p>`; $("#foot").innerHTML = ""; return; }
+  const sub = lines.reduce((s,[id,q]) => s + find(id).price*q, 0);
+  const beans = lines.reduce((s,[id,q]) => s + (products.some(p=>p.id===id) ? find(id).price*q : 0), 0);
+  const ship = !beans || beans >= FREE_SHIP ? 0 : 3.5;
+  $("#items").innerHTML = lines.map(([id,q]) => { const p = find(id); return `
+    <div class="line"><div class="sw" style="background:${p.color || "#c9773f"}">${p.roast ? `<img src="img/beans/${id}.jpg" alt="">` : ""}${p.icon ? `<span style="display:grid;place-items:center;height:100%;font-size:1.4rem">${p.icon}</span>` : ""}</div>
+      <div><b>${p.name}</b><div class="qty"><button data-dec="${id}" aria-label="One less">−</button>${q}<button data-inc="${id}" aria-label="One more">+</button></div></div>
+      <b>${money(p.price*q)}</b></div>`; }).join("");
+  $("#foot").innerHTML = `
+    <div class="ship">${ship ? `Beans: add ${money(FREE_SHIP-beans)} more for free delivery` : (beans ? "Free delivery on your beans 🎉" : "Café items are for pickup at the hatch")}${beans ? `<i><b style="width:${Math.min(100, beans/FREE_SHIP*100)}%"></b></i>` : ""}</div>
+    <div class="total"><span>${beans ? "Delivery (beans)" : "Pickup"}</span><span>${ship ? money(ship) : "Free"}</span></div>
+    <div class="total"><span>Total</span><span>${money(sub+ship)}</span></div>
+    <form class="checkout" id="checkout"><input required placeholder="Your name" aria-label="Your name"><input required type="email" placeholder="Email for the receipt" aria-label="Email">
+    <button class="btn">Place demo pickup order</button></form>`;
+  $("#checkout").onsubmit = (e) => { e.preventDefault(); if (!e.target.checkValidity()) return e.target.reportValidity(); cart = {}; save(); renderCart(true); $("#count").textContent = 0; };
+}
+document.addEventListener("click", (e) => {
+  const t = e.target;
+  if (t.dataset.cat) { menuCat = t.dataset.cat; renderMenu(); }
+  if (t.dataset.r) { filter = t.dataset.r; renderChips(); renderGrid(); }
+  if (t.dataset.add) { cart[t.dataset.add] = (cart[t.dataset.add]||0)+1; save(); renderCart(); const old=t.textContent; t.textContent=t.classList.contains("add--sm")?"✓":"Added ✓"; t.classList.add("added"); setTimeout(()=>{t.textContent=old; t.classList.remove("added")},1200); }
+  if (t.dataset.inc) { cart[t.dataset.inc]++; save(); renderCart(); }
+  if (t.dataset.dec) { cart[t.dataset.dec]--; if (cart[t.dataset.dec]<=0) delete cart[t.dataset.dec]; save(); renderCart(); }
+});
+const setOpen = (o) => document.body.classList.toggle("open", o);
+$("#openCart").onclick = () => { renderCart(); setOpen(true); };
+$("#closeCart").onclick = $("#scrim").onclick = () => setOpen(false);
+renderMenu(); renderHours(); renderChips(); renderGrid(); renderCart();
+</script>
+</body>
+</html>

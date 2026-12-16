@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tidewatch</title>
+  <meta name="theme-color" content="#0d2b3e" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <div class="notice" id="setupNotice" hidden>Tidewatch isn't connected to its database yet. Follow the steps in <b>README.md</b> in this folder.</div>
+
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="index.html"><span class="brand__mark">🌊</span><div>Tidewatch<small id="shopName"></small></div></a>
+      <div class="top__right">
+        <nav class="tabs" role="tablist">
+          <button role="tab" aria-selected="true" data-tab="today">Today</button>
+          <button role="tab" aria-selected="false" data-tab="log">My dives</button>
+        </nav>
+        <div class="user" id="userArea"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- TODAY -->
+    <section id="tab-today">
+      <div class="head">
+        <div><h1>Today's conditions</h1><p id="todayDate"></p></div>
+        <span id="overall"></span>
+      </div>
+      <div class="card note-card" id="crewNote" hidden></div>
+      <div class="grid stats" id="condStats"></div>
+      <div class="grid two">
+        <div class="card tide">
+          <h2>Tide today</h2>
+          <p class="sub" id="tideNow">Loading…</p>
+          <svg viewBox="0 0 600 200" id="tideChart" role="img" aria-label="Tide height through the day"></svg>
+          <ul class="turns" id="tideTurns"></ul>
+        </div>
+        <div class="card">
+          <h2>Dive sites</h2>
+          <p class="sub" id="sitesUpdated">Loading…</p>
+          <ul class="sites" id="sitesList"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- MY DIVES -->
+    <section id="tab-log" hidden>
+      <div class="gate card" id="logGate" hidden>
+        <h1>Keep your dive log here</h1>
+        <p>Create a free account to save your dives. Only you can see them.</p>
+        <button class="btn" data-auth="signup">Create an account</button>
+        <p style="margin:1rem 0 0;font-size:.9rem">Already have one? <button class="linkbtn" data-auth="signin">Sign in</button></p>
+      </div>
+      <div id="logBody" hidden>
+        <div class="head"><div><h1>My dives</h1><p id="logWho"></p></div></div>
+        <div class="grid stats" id="logStats"></div>
+        <div class="bar">
+          <strong id="logCount"></strong>
+          <button class="btn" id="addDive">+ Log a dive</button>
+        </div>
+        <div class="dives" id="dives"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Log a dive -->
+  <dialog id="diveDialog">
+    <form id="diveForm" novalidate>
+      <h2>Log a dive</h2>
+      <label class="field">Dive site<input name="site" list="siteOptions" required maxlength="60" placeholder="Blue Hole" /></label>
+      <datalist id="siteOptions"></datalist>
+      <div class="row2">
+        <label class="field">Date<input type="date" name="date" required /></label>
+        <label class="field">Max depth (m)<input type="number" name="depth" min="0.5" max="100" step="0.1" required placeholder="18" /></label>
+      </div>
+      <div class="row2">
+        <label class="field">Bottom time (min)<input type="number" name="time" min="1" max="300" required placeholder="45" /></label>
+        <label class="field">Water temp (°C)<input type="number" name="temp" min="-2" max="40" step="0.5" placeholder="27" /></label>
+      </div>
+      <label class="field">Notes<textarea name="notes" rows="3" maxlength="1000" placeholder="What did you see?"></textarea></label>
+      <p class="err" id="diveErr"></p>
+      <div class="actions">
+        <button type="button" class="btn btn--ghost" id="cancelDive">Cancel</button>
+        <button type="submit" class="btn" id="saveDive">Save dive</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Sign in / sign up -->
+  <dialog id="authDialog">
+    <form id="authForm" novalidate>
+      <h2 id="authTitle">Sign in</h2>
+      <label class="field" id="nameRow" hidden>Your name<input name="display_name" maxlength="40" autocomplete="name" /></label>
+      <label class="field">Email<input type="email" name="email" required autocomplete="email" /></label>
+      <label class="field">Password<input type="password" name="password" required minlength="8" autocomplete="current-password" /></label>
+      <p class="switch" id="authSwitch"></p>
+      <p class="err" id="authErr"></p>
+      <div class="actions">
+        <button type="button" class="btn btn--ghost" id="authCancel">Cancel</button>
+        <button type="submit" class="btn" id="authSubmit">Sign in</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module">
+    import { db, configured, SHOP, $, esc, todayISO, niceDate, myProfile, setupAuthDialog, signOut, renderTide, fmtHour, toast } from "./lib.js";
+
+    $("#shopName").textContent = SHOP.name;
+    document.title = `Tidewatch — ${SHOP.name}`;
+    $("#todayDate").textContent = niceDate(todayISO()) + " · " + SHOP.place;
+    if (!configured) $("#setupNotice").hidden = false;
+
+    // ---------- tabs ----------
+    const tabs = document.querySelectorAll("[data-tab]");
+    const showTab = (name) => {
+      tabs.forEach((t) => t.setAttribute("aria-selected", t.dataset.tab === name));
+      $("#tab-today").hidden = name !== "today";
+      $("#tab-log").hidden = name !== "log";
+      history.replaceState(null, "", name === "log" ? "#log" : location.pathname);
+    };
+    tabs.forEach((t) => t.addEventListener("click", () => showTab(t.dataset.tab)));
+    if (location.hash === "#log") showTab("log");
+
+    // ---------- auth ----------
+    let me = null;
+    const auth = configured ? setupAuthDialog(() => refreshUser()) : null;
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-auth]");
+      if (!b) return;
+      if (!auth) return toast("Not connected to the database yet.", true);
+      auth.open(b.dataset.auth);
+    });
+
+    async function refreshUser() {
+      me = configured ? await myProfile() : null;
+      const area = $("#userArea");
+      if (me) {
+        area.innerHTML = `<span>${esc(me.name)}</span>
+          ${me.role === "crew" ? '<a class="btn-top" href="crew.html">Crew</a>' : ""}
+          <button class="btn-top" id="signOut">Sign out</button>`;
+        $("#signOut").onclick = async () => { await signOut(); refreshUser(); };
+      } else {
+        area.innerHTML = `<button class="btn-top" data-auth="signin">Sign in</button>`;
+      }
+      loadDives();
+    }
+
+    // ---------- today ----------
+    let sites = [];
+    const STATUS = { open: ["ok", "Open"], caution: ["warn", "Caution"], closed: ["bad", "Closed"] };
+    const OVERALL = { good: ["ok", "Good to dive"], caution: ["warn", "Dive with caution"], "no-dive": ["bad", "No diving today"] };
+    const stat = (label, value, unit, note) => `<div class="card"><p class="stat__label">${label}</p>
+      <p class="stat__value">${value ?? "—"}${value != null && unit ? `<small>${unit}</small>` : ""}</p><p class="stat__note">${esc(note || "")}</p></div>`;
+
+    async function loadToday() {
+      if (!configured) {
+        $("#condStats").innerHTML = stat("Water temp") + stat("Visibility") + stat("Current") + stat("Swell");
+        $("#tideNow").textContent = "Waiting for the crew to post today's tides.";
+        renderTide($("#tideChart"), []);
+        $("#sitesUpdated").textContent = "No dive sites yet.";
+        return;
+      }
+      const [{ data: c, error: e1 }, { data: s, error: e2 }] = await Promise.all([
+        db.from("conditions").select("*").eq("day", todayISO()).maybeSingle(),
+        db.from("sites").select("*").order("sort").order("name"),
+      ]);
+      if (e1 || e2) { toast("Couldn't load today's conditions. Check your connection.", true); return; }
+
+      // conditions
+      if (c) {
+        const [cls, txt] = OVERALL[c.overall] || OVERALL.good;
+        $("#overall").innerHTML = `<span class="pill pill--${cls}">${txt}</span>`;
+        $("#condStats").innerHTML =
+          stat("Water temp", c.water_temp, "°C", "") +
+          stat("Visibility", c.visibility, "m", "") +
+          stat("Current", c.current_kn, "kn", c.current_note) +
+          stat("Swell", c.swell_m, "m", c.wind_note);
+        $("#crewNote").hidden = !c.note;
+        $("#crewNote").innerHTML = c.note ? `<b>From the crew:</b> ${esc(c.note)}` : "";
+      } else {
+        $("#overall").innerHTML = "";
+        $("#condStats").innerHTML = stat("Water temp", null, "", "Not posted yet") + stat("Visibility") + stat("Current") + stat("Swell");
+        $("#crewNote").hidden = true;
+      }
+
+      // tides
+      const now = new Date();
+      const hNow = now.getHours() + now.getMinutes() / 60;
+      const model = renderTide($("#tideChart"), c?.tides, hNow);
+      if (model) {
+        const next = model.pts.find((p) => p.h > hNow);
+        const rising = model.at(Math.min(24, hNow + 0.1)) > model.at(hNow);
+        $("#tideNow").textContent = `Now ${model.at(hNow).toFixed(1)} m and ${rising ? "rising" : "falling"}` +
+          (next ? ` · next ${next.type} tide at ${fmtHour(next.h)}` : "");
+        $("#tideTurns").innerHTML = model.pts.map((p) =>
+          `<li class="${p.h < hNow ? "past" : ""}"><b>${fmtHour(p.h)}</b>${p.type === "high" ? "High" : "Low"} · ${p.m.toFixed(1)} m</li>`).join("");
+      } else {
+        $("#tideNow").textContent = "Tide times haven't been posted for today yet.";
+        $("#tideTurns").innerHTML = "";
+      }
+
+      // sites
+      sites = s || [];
+      const latest = sites.reduce((m, x) => (x.updated_at > m ? x.updated_at : m), "");
+      $("#sitesUpdated").textContent = latest
+        ? "Updated " + new Date(latest).toLocaleString(undefined, { weekday: "short", hour: "2-digit", minute: "2-digit" })
+        : "No dive sites yet.";
+      $("#sitesList").innerHTML = sites.map((x) => {
+        const [cls, txt] = STATUS[x.status] || STATUS.open;
+        const meta = [x.kind, x.depth_range, x.level].filter(Boolean).map(esc).join(" · ");
+        return `<li><div><b>${esc(x.name)}</b><span class="meta">${meta}</span></div>
+          <span class="pill pill--${cls}">${x.status_note ? esc(x.status_note) : txt}</span></li>`;
+      }).join("");
+      $("#siteOptions").innerHTML = sites.map((x) => `<option value="${esc(x.name)}">`).join("");
+    }
+
+    // ---------- my dives ----------
+    let dives = [];
+    const profile = (depth) => {
+      const pts = [[0, 0], [0.12, depth], [0.62, depth * 0.85], [0.8, Math.min(5, depth)], [0.92, Math.min(5, depth)], [1, 0]];
+      const px = (t) => 4 + t * 252, py = (m) => 6 + (m / depth) * 56;
+      const path = pts.map(([t, m], i) => `${i ? "L" : "M"}${px(t).toFixed(1)} ${py(m).toFixed(1)}`).join(" ");
+      return `<svg viewBox="0 0 260 70" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="260" y1="6" y2="6" stroke="#e3e9ee"/>
+        <path d="${path} L256 6 Z" fill="rgba(14,148,136,.10)"/><path d="${path}" fill="none" stroke="#0e9488" stroke-width="2"/></svg>`;
+    };
+
+    async function loadDives() {
+      $("#logGate").hidden = !!me;
+      $("#logBody").hidden = !me;
+      if (!me) return;
+      $("#logWho").textContent = `Signed in as ${me.name}. Only you can see these dives.`;
+      const { data, error } = await db.from("dives").select("*").order("dive_date", { ascending: false }).order("id", { ascending: false });
+      if (error) { toast("Couldn't load your dives.", true); return; }
+      dives = data;
+      renderDives();
+    }
+
+    function renderDives() {
+      const total = dives.reduce((s, d) => s + d.bottom_time, 0);
+      const deepest = dives.reduce((m, d) => Math.max(m, Number(d.max_depth)), 0);
+      $("#logStats").innerHTML =
+        stat("Dives", dives.length) +
+        stat("Deepest", dives.length ? deepest.toFixed(1) : null, "m") +
+        `<div class="card"><p class="stat__label">Bottom time</p><p class="stat__value">${Math.floor(total / 60)}<small>h</small> ${total % 60}<small>min</small></p></div>` +
+        stat("Average dive", dives.length ? Math.round(total / dives.length) : null, "min");
+      $("#logCount").textContent = `${dives.length} dive${dives.length === 1 ? "" : "s"}`;
+      $("#dives").innerHTML = dives.length ? dives.map((d) => `
+        <article class="card dive">
+          <h3>${esc(d.site_name)} <button class="del" data-del="${d.id}" aria-label="Delete this dive">Delete</button></h3>
+          <p class="meta">${niceDate(d.dive_date, { day: "numeric", month: "short", year: "numeric" })}</p>
+          ${profile(Number(d.max_depth))}
+          <div class="nums"><span><b>${Number(d.max_depth).toFixed(1)}</b> m</span><span><b>${d.bottom_time}</b> min</span>${d.water_temp != null ? `<span><b>${d.water_temp}</b> °C</span>` : ""}</div>
+          ${d.notes ? `<p class="notes">${esc(d.notes)}</p>` : ""}
+        </article>`).join("")
+        : `<div class="card empty" style="grid-column:1/-1">No dives logged yet.<br /><button class="btn" id="firstDive">Log your first dive</button></div>`;
+      $("#firstDive")?.addEventListener("click", openDive);
+    }
+
+    $("#dives").addEventListener("click", async (e) => {
+      const id = e.target.dataset.del;
+      if (!id || !confirm("Delete this dive? This can't be undone.")) return;
+      const { error } = await db.from("dives").delete().eq("id", id);
+      if (error) return toast("Couldn't delete the dive.", true);
+      dives = dives.filter((d) => String(d.id) !== id);
+      renderDives();
+      toast("Dive deleted");
+    });
+
+    const dlg = $("#diveDialog"), fm = $("#diveForm");
+    function openDive() {
+      fm.reset();
+      fm.date.value = todayISO();
+      $("#diveErr").textContent = "";
+      dlg.showModal();
+    }
+    $("#addDive").addEventListener("click", openDive);
+    $("#cancelDive").addEventListener("click", () => dlg.close());
+    fm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!fm.checkValidity() || !fm.site.value.trim()) {
+        $("#diveErr").textContent = "Please add a site, a date, a depth (up to 100 m) and a bottom time (up to 300 min).";
+        return;
+      }
+      $("#saveDive").disabled = true;
+      const { data, error } = await db.from("dives").insert({
+        site_name: fm.site.value.trim(),
+        dive_date: fm.date.value,
+        max_depth: Number(fm.depth.value),
+        bottom_time: Number(fm.time.value),
+        water_temp: fm.temp.value === "" ? null : Number(fm.temp.value),
+        notes: fm.notes.value.trim() || null,
+      }).select().single();
+      $("#saveDive").disabled = false;
+      if (error) { $("#diveErr").textContent = "Couldn't save the dive: " + error.message; return; }
+      dives = [data, ...dives].sort((a, b) => b.dive_date.localeCompare(a.dive_date) || b.id - a.id);
+      renderDives();
+      dlg.close();
+      toast("Dive saved");
+    });
+
+    // ---------- start ----------
+    if (configured) db.auth.onAuthStateChange((event) => { if (event === "SIGNED_OUT") refreshUser(); });
+    refreshUser();
+    loadToday();
+    // keep conditions fresh while the app is open
+    setInterval(loadToday, 5 * 60 * 1000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) loadToday(); });
+  </script>
+</body>
+</html>

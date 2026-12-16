@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tidewatch — Case study · deep.sea</title>
+  <meta name="description" content="Tidewatch: a dive-conditions and dive-log app for a dive shop. A demo project by deep.sea." />
+  <meta name="theme-color" content="#121b1f" />
+  <link rel="canonical" href="https://deepsea-studio.netlify.app/work/tidewatch/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://deepsea-studio.netlify.app/work/tidewatch/" />
+  <meta property="og:site_name" content="deep.sea" />
+  <meta property="og:title" content="Tidewatch — Case study · deep.sea" />
+  <meta property="og:description" content="A dive-conditions and dive-log app for a dive shop. A demo project by deep.sea." />
+  <meta property="og:image" content="https://deepsea-studio.netlify.app/share.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://deepsea-studio.netlify.app/share.jpg" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23071219'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%233ee0c8'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../styles.css" />
+  <style>
+    .cs-hero { padding: 9rem 0 5rem; background: linear-gradient(180deg, #0a1a23 0%, var(--abyss) 70%, #040b10 100%); }
+    .cs-hero .back { font-family: var(--mono); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--mist); display: inline-block; margin-bottom: 2.5rem; }
+    .cs-hero .back:hover { color: var(--glow); }
+    .cs-hero__grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 3rem; align-items: end; position: relative; z-index: 1; }
+    .cs-hero .hero__lead { margin: 1.75rem 0 0; }
+    .facts { border-top: 1px solid var(--abyss-line); }
+    .facts div { display: grid; grid-template-columns: 110px 1fr; gap: 1rem; padding: .85rem 0; border-bottom: 1px solid var(--abyss-line); font-size: .95rem; }
+    .facts dt { font-family: var(--mono); font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--mist); padding-top: .2rem; }
+    .demo-note { display: inline-flex; gap: .6rem; align-items: center; font-family: var(--mono); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase;
+      border: 1px solid rgba(62,224,200,.4); color: var(--glow); border-radius: 999px; padding: .4rem .9rem; margin-top: 2rem; }
+
+    .browser { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--ink-line); background: #fff; box-shadow: 0 40px 80px -40px rgba(15,26,32,.45); }
+    .browser__bar { display: flex; align-items: center; gap: .45rem; padding: .7rem .9rem; background: var(--sand-2); border-bottom: 1px solid var(--ink-line); }
+    .browser__bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--panel); }
+    .browser__bar span { margin-left: .75rem; flex: 1; max-width: 360px; background: var(--sand); border-radius: 999px; padding: .2rem .9rem; font-family: var(--mono); font-size: .7rem; color: var(--ink-soft); }
+    .browser iframe { width: 100%; height: 720px; border: 0; display: block; }
+    .figrow { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 1rem; }
+
+    .brief { display: grid; grid-template-columns: 1fr 2fr; gap: 3rem; padding: 3rem 0; border-top: 1px solid var(--ink-line); }
+    .brief:last-child { border-bottom: 1px solid var(--ink-line); }
+    .brief h3 { font-size: 1.8rem; }
+    .brief p, .brief li { color: var(--ink-soft); font-size: 1.08rem; }
+    .brief p + p { margin-top: 1rem; }
+    .brief ul li { padding: .6rem 0; border-bottom: 1px dashed var(--ink-line); }
+    .brief ul li b { color: var(--ink); font-weight: 600; }
+    .brief ul li::before { content: "—"; color: var(--glow-deep); margin-right: .6rem; }
+    .stack { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; }
+    .stack span { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--ink-line); border-radius: 999px; padding: .35rem .8rem; color: var(--ink-soft); }
+
+    .next { text-align: left; }
+    .next .hero__cta { margin-top: 2.5rem; }
+    @media (max-width: 980px) {
+      .cs-hero__grid, .brief { grid-template-columns: 1fr; gap: 1.5rem; }
+      .browser iframe { height: 640px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav" id="top">
+    <div class="container nav__inner">
+      <a href="../../index.html" class="logo">deep<span class="dot">.</span>sea</a>
+      <nav class="nav__links" id="navLinks">
+        <a href="../../index.html#services"><i>i.</i> Services</a>
+        <a href="../../index.html#work"><i>ii.</i> Work</a>
+        <a href="../../index.html#process"><i>iii.</i> Process</a>
+        <a href="../../index.html#pricing"><i>iv.</i> Pricing</a>
+        <a href="../../index.html#contact" class="btn btn--outline btn--small">Start a dive</a>
+      </nav>
+      <button class="nav__toggle" id="navToggle" aria-label="Toggle menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="cs-hero dark">
+      <div class="specks" aria-hidden="true"></div>
+      <div class="container">
+        <a class="back" href="../../index.html#work">← Back to all work</a>
+        <p class="label reveal"><span>Fig. 3a</span><b class="rule"></b>Case study · Web application</p>
+        <div class="cs-hero__grid">
+          <div>
+            <h1 class="display reveal">Tide<em>watch</em><span class="dot">.</span></h1>
+            <p class="hero__lead reveal">A conditions board and dive log for a small dive shop, so the crew can post the morning's conditions once and every diver sees them on their phone.</p>
+            <p class="demo-note reveal">● Demo project · fictional client and data</p>
+          </div>
+          <dl class="facts reveal">
+            <div><dt>Client</dt><dd>Coral Bay Divers (fictional)</dd></div>
+            <div><dt>Type</dt><dd>Web app · Mobile-first</dd></div>
+            <div><dt>Scope</dt><dd>Product design, front-end build</dd></div>
+            <div><dt>Year</dt><dd>2026</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="section light">
+      <div class="container">
+        <div class="browser reveal">
+          <div class="browser__bar"><i></i><i></i><i></i><span>deep.sea/work/tidewatch/demo</span></div>
+          <iframe src="demo/index.html" title="Tidewatch live demo" loading="lazy"></iframe>
+        </div>
+        <div class="figrow">
+          <p class="figcap"><span>Fig. 3a.1</span> <b>The live demo</b> — try the Dive log tab and log a dive.</p>
+          <a class="link" href="demo/index.html" target="_blank" rel="noopener">Open the demo full screen ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section light light--alt">
+      <div class="container">
+        <p class="label reveal"><span>The brief</span><b class="rule"></b>Problem · Build · Outcome</p>
+
+        <div class="brief reveal">
+          <h3>The problem</h3>
+          <div>
+            <p>Small dive shops usually share the day's conditions on a whiteboard at the shop and in a group chat. Divers who are still at their hotel don't see it, the same questions come in every morning, and it's hard to tell which sites are actually open.</p>
+            <p>Divers also keep their logbooks on paper, so depth, time and notes are easy to lose.</p>
+          </div>
+        </div>
+
+        <div class="brief reveal">
+          <h3>What we built</h3>
+          <div>
+            <ul>
+              <li><b>Today's conditions</b> — water temperature, visibility, current and swell, readable at a glance on a phone.</li>
+              <li><b>Tide chart</b> — today's tide curve with a live "now" marker and the time of the next high or low tide.</li>
+              <li><b>Dive-site board</b> — every site with its depth range, level and a clear status: open, caution or closed.</li>
+              <li><b>Personal dive log</b> — divers log depth, time, temperature and notes; each dive gets its own depth profile and the totals update instantly.</li>
+            </ul>
+            <div class="stack"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>SVG charts</span><span>Local storage</span><span>No framework</span></div>
+          </div>
+        </div>
+
+        <div class="brief reveal">
+          <h3>Outcome</h3>
+          <div>
+            <p>Tidewatch is a self-initiated demo: the dive shop is fictional and the conditions are sample data. It shows how we approach a small product end to end — one clear job per screen, fast on a phone, and no app store needed.</p>
+            <p>For a real shop, the next step would be a simple crew login to update the conditions each morning, and syncing divers' logs to an account.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section dark next">
+      <div class="specks specks--soft" aria-hidden="true"></div>
+      <div class="container" style="position:relative;z-index:1">
+        <p class="label reveal"><span>Next</span><b class="rule"></b>Start here</p>
+        <h2 class="display reveal">Have a project <em>down there</em><span class="dot">?</span></h2>
+        <div class="hero__cta reveal">
+          <a href="../../index.html#contact" class="btn">Start a project</a>
+          <a href="../../index.html#work" class="link">See more work</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer dark">
+    <div class="container">
+      <div class="ruler" aria-hidden="true"></div>
+      <div class="caption-row">
+        <span>© <span id="year"></span> deep.sea. All rights reserved.</span>
+        <span>Fig. ∞ — Seabed reached. Still diving.</span>
+      </div>
+    </div>
+    <svg class="seabed" viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  </footer>
+
+  <script src="../../script.js"></script>
+</body>
+</html>

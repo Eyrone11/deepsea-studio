@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pulse — Breath-hold trainer (demo)</title>
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  /* Pulse design tokens */
+  :root { --bg:#06222b; --surface:#0b3340; --raised:#104150; --line:#1c5363; --text:#e9f6f6; --muted:#8fb4ba;
+          --breathe:#5fd3c6; --hold:#ffb35c; --danger:#ff7a6b; --r:20px; }
+  * { box-sizing:border-box; margin:0; padding:0 }
+  body { font-family:"Space Grotesk",system-ui,sans-serif; background:#031419; color:var(--text); min-height:100vh; display:grid; place-items:start center }
+  button { font:inherit; color:inherit; cursor:pointer; border:0; background:none }
+  .app { width:100%; max-width:420px; min-height:100vh; background:var(--bg); display:flex; flex-direction:column; position:relative }
+  .demo { background:#fff3d6; color:#7a5200; font-size:11.5px; text-align:center; padding:5px 10px }
+  .top { display:flex; justify-content:space-between; align-items:center; padding:1.1rem 1.25rem .5rem }
+  .logo { font-weight:700; font-size:1.25rem; letter-spacing:-.02em } .logo i { color:var(--breathe); font-style:normal }
+  .streak { font-size:.85rem; color:var(--muted) } .streak b { color:var(--hold) }
+  main { flex:1; padding:.5rem 1.25rem 6rem; overflow:auto }
+  h1 { font-size:1.7rem; letter-spacing:-.03em; line-height:1.1; margin:.5rem 0 1rem }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:1.1rem; margin-bottom:.85rem }
+  .card h2 { font-size:1.05rem } .sub { color:var(--muted); font-size:.85rem }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:.5rem }
+  .stats { display:grid; grid-template-columns:1fr 1fr 1fr; gap:.6rem; margin-bottom:.85rem }
+  .stat { background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:.8rem; text-align:center }
+  .stat b { display:block; font-size:1.35rem } .stat span { font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:.06em }
+  .pill { font-size:.72rem; font-weight:600; padding:.25rem .6rem; border-radius:999px; background:rgba(95,211,198,.15); color:var(--breathe) }
+  .pill--hold { background:rgba(255,179,92,.15); color:var(--hold) }
+  .cta { width:100%; background:var(--breathe); color:#04252b; font-weight:700; border-radius:16px; padding:1rem; font-size:1.05rem; margin-top:.75rem }
+  .table { display:grid; gap:.35rem; margin-top:.75rem }
+  .tr { display:grid; grid-template-columns:2rem 1fr 1fr; font-size:.88rem; padding:.35rem .5rem; border-radius:10px }
+  .tr.now { background:var(--raised) } .tr.done { opacity:.4 }
+  .tr .b { color:var(--breathe) } .tr .h { color:var(--hold) }
+  .safety { display:flex; gap:.6rem; font-size:.82rem; color:#ffd9d3; background:rgba(255,122,107,.12); border:1px solid rgba(255,122,107,.35); border-radius:14px; padding:.75rem .85rem; margin-bottom:.85rem }
+  /* session */
+  .ring { position:relative; width:260px; height:260px; margin:1rem auto .5rem }
+  .ring svg { width:100%; height:100%; transform:rotate(-90deg) }
+  .ring .track { fill:none; stroke:var(--line); stroke-width:10 }
+  .ring .prog { fill:none; stroke-width:10; stroke-linecap:round; transition:stroke-dashoffset .25s linear, stroke .3s }
+  .ring .mid { position:absolute; inset:0; display:grid; place-content:center; text-align:center }
+  .ring .phase { font-size:.85rem; letter-spacing:.2em; text-transform:uppercase; color:var(--muted) }
+  .ring .time { font-size:3.6rem; font-weight:600; letter-spacing:-.04em; font-variant-numeric:tabular-nums }
+  .ring .round { color:var(--muted); font-size:.85rem }
+  .breath { width:16px; height:16px; border-radius:50%; margin:0 auto 1rem; background:var(--breathe); transition:transform 4s ease-in-out }
+  .controls { display:flex; gap:.6rem } .controls button { flex:1; padding:.9rem; border-radius:14px; font-weight:600; background:var(--raised); border:1px solid var(--line) }
+  .controls .go { background:var(--breathe); color:#04252b; border-color:var(--breathe) }
+  .hist li { list-style:none; display:flex; justify-content:space-between; padding:.75rem 0; border-bottom:1px solid var(--line); font-size:.92rem }
+  .hist li span { color:var(--muted) }
+  label.field { display:grid; gap:.35rem; font-size:.85rem; color:var(--muted); margin-top:.75rem }
+  label.field input { background:var(--raised); border:1px solid var(--line); border-radius:12px; padding:.75rem; color:var(--text); font:inherit; font-size:1.1rem }
+  nav.tabs { position:fixed; bottom:0; width:100%; max-width:420px; display:grid; grid-template-columns:repeat(3,1fr); background:rgba(6,34,43,.96); border-top:1px solid var(--line); padding:.5rem .5rem calc(.5rem + env(safe-area-inset-bottom)) }
+  nav.tabs button { padding:.55rem; border-radius:12px; font-size:.82rem; color:var(--muted); display:grid; gap:.1rem; justify-items:center }
+  nav.tabs button b { font-size:1.15rem } nav.tabs button[aria-selected=true] { color:var(--text); background:var(--surface) }
+  [hidden] { display:none !important }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="demo">Demo project by deep.sea — sample app, not medical advice.</div>
+  <div class="top"><div class="logo">pulse<i>.</i></div><div class="streak" id="streak"></div></div>
+
+  <main>
+    <!-- HOME -->
+    <section id="v-home">
+      <h1>Good to see you.<br />Ready for today's table?</h1>
+      <div class="safety">⚠️ <span><b>Dry training only.</b> Do breath-holds sitting or lying down on land. Never practise breath-holds in or near water alone.</span></div>
+      <div class="stats">
+        <div class="stat"><b id="sPb"></b><span>Best hold</span></div>
+        <div class="stat"><b id="sCount"></b><span>Sessions</span></div>
+        <div class="stat"><b id="sWeek"></b><span>This week</span></div>
+      </div>
+      <div class="card">
+        <div class="row"><h2>CO₂ table</h2><span class="pill">8 rounds · <span id="dur"></span></span></div>
+        <p class="sub">Same hold every round, shorter rest each time. Builds comfort with the urge to breathe.</p>
+        <div class="table" id="table"></div>
+        <button class="cta" data-go="session">Start session</button>
+      </div>
+    </section>
+
+    <!-- SESSION -->
+    <section id="v-session" hidden>
+      <div class="ring">
+        <svg viewBox="0 0 260 260"><circle class="track" cx="130" cy="130" r="115"/><circle class="prog" id="prog" cx="130" cy="130" r="115"/></svg>
+        <div class="mid"><div class="phase" id="phase">Ready</div><div class="time" id="time">0:00</div><div class="round" id="round"></div></div>
+      </div>
+      <div class="breath" id="breath"></div>
+      <p class="sub" style="text-align:center;margin-bottom:1.25rem" id="cue">Sit comfortably. Tap start when you're ready.</p>
+      <div class="controls"><button id="stop">End</button><button class="go" id="toggle">Start</button></div>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="v-history" hidden>
+      <h1>Your progress</h1>
+      <div class="card"><h2>Best static hold</h2><p class="sub">Used to set your table: each hold is half your best.</p>
+        <label class="field">Best hold (seconds)<input type="number" id="pbInput" min="30" max="600" step="5" /></label></div>
+      <div class="card"><h2>Sessions</h2><ul class="hist" id="hist"></ul></div>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button data-go="home" aria-selected="true"><b>◎</b>Today</button>
+    <button data-go="session"><b>◔</b>Session</button>
+    <button data-go="history"><b>≋</b>Progress</button>
+  </nav>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const store = JSON.parse(localStorage.getItem("pulse") || "null") || {
+  pb: 150,
+  sessions: [
+    { date: Date.now() - 864e5 * 1, rounds: 8, hold: 75 },
+    { date: Date.now() - 864e5 * 2, rounds: 8, hold: 75 },
+    { date: Date.now() - 864e5 * 4, rounds: 6, hold: 70 },
+  ],
+};
+const save = () => localStorage.setItem("pulse", JSON.stringify(store));
+const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+const table = () => { const hold = Math.round(store.pb / 2 / 5) * 5; return Array.from({ length: 8 }, (_, i) => ({ breathe: 120 - i * 15, hold })); };
+
+function renderHome() {
+  const t = table(), total = t.reduce((s, r) => s + r.breathe + r.hold, 0);
+  $("#dur").textContent = Math.round(total / 60) + " min";
+  $("#table").innerHTML = `<div class="tr sub"><span>#</span><span>Breathe</span><span>Hold</span></div>` +
+    t.map((r, i) => `<div class="tr" data-i="${i}"><span>${i + 1}</span><span class="b">${fmt(r.breathe)}</span><span class="h">${fmt(r.hold)}</span></div>`).join("");
+  $("#sPb").textContent = fmt(store.pb);
+  $("#sCount").textContent = store.sessions.length;
+  $("#sWeek").textContent = store.sessions.filter((s) => s.date > Date.now() - 7 * 864e5).length;
+  // streak: consecutive days with a session, counting back from today or yesterday
+  const days = new Set(store.sessions.map((s) => new Date(s.date).toDateString()));
+  let streak = 0, d = new Date(); if (!days.has(d.toDateString())) d.setDate(d.getDate() - 1);
+  while (days.has(d.toDateString())) { streak++; d.setDate(d.getDate() - 1); }
+  $("#streak").innerHTML = streak ? `<b>🔥 ${streak}</b> day streak` : "Start a streak today";
+  $("#pbInput").value = store.pb;
+  $("#hist").innerHTML = store.sessions.slice().sort((a, b) => b.date - a.date).map((s) =>
+    `<li><b>${new Date(s.date).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}</b><span>${s.rounds}/8 rounds · ${fmt(s.hold)} holds</span></li>`).join("");
+}
+
+// ---------- session timer ----------
+const C = 2 * Math.PI * 115; $("#prog").style.strokeDasharray = C;
+let steps = [], idx = 0, left = 0, timer = null, running = false;
+function buildSteps() { steps = table().flatMap((r, i) => [{ type: "breathe", len: r.breathe, round: i }, { type: "hold", len: r.hold, round: i }]); idx = 0; left = steps[0].len; }
+function paint() {
+  const st = steps[idx];
+  const hold = st.type === "hold";
+  $("#phase").textContent = running || idx || left !== st.len ? (hold ? "Hold" : "Breathe") : "Ready";
+  $("#time").textContent = fmt(left);
+  $("#round").textContent = `Round ${st.round + 1} of 8`;
+  $("#prog").style.stroke = hold ? "var(--hold)" : "var(--breathe)";
+  $("#prog").style.strokeDashoffset = C * (left / st.len);
+  $("#cue").textContent = !running ? "Sit comfortably. Tap start when you're ready."
+    : hold ? "Relax your shoulders. Stay still. Let go of the urge." : "Slow breaths in through the nose, long breaths out.";
+  $("#breath").style.background = hold ? "var(--hold)" : "var(--breathe)";
+}
+function tick() {
+  left -= 1;
+  if (steps[idx].type === "breathe") $("#breath").style.transform = `scale(${left % 8 < 4 ? 3 : 1})`;
+  if (left <= 0) {
+    idx++;
+    if (idx >= steps.length) return finish(8);
+    left = steps[idx].len;
+    navigator.vibrate?.(200);
+  }
+  paint();
+}
+function finish(rounds) {
+  clearInterval(timer); running = false;
+  if (rounds > 0) { store.sessions.push({ date: Date.now(), rounds, hold: table()[0].hold }); save(); }
+  buildSteps(); paint(); renderHome(); show("history");
+}
+$("#toggle").onclick = () => {
+  running = !running;
+  $("#toggle").textContent = running ? "Pause" : "Resume";
+  if (running) timer = setInterval(tick, 1000); else clearInterval(timer);
+  paint();
+};
+$("#stop").onclick = () => {
+  const done = steps[idx].round + (steps[idx].type === "hold" && left <= 0 ? 1 : 0);
+  if (!running && idx === 0 && left === steps[0].len) return show("home");
+  if (confirm("End this session? Completed rounds will be saved.")) { finish(done); $("#toggle").textContent = "Start"; }
+};
+$("#pbInput").onchange = (e) => { const v = Math.max(30, Math.min(600, Number(e.target.value) || 150)); store.pb = v; save(); buildSteps(); renderHome(); paint(); };
+
+// ---------- navigation ----------
+function show(v) {
+  ["home", "session", "history"].forEach((n) => ($("#v-" + n).hidden = n !== v));
+  document.querySelectorAll("nav.tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.go === v));
+}
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) show(b.dataset.go); });
+buildSteps(); renderHome(); paint();
+if (location.hash === "#session") show("session");
+if (location.hash === "#history") show("history");
+</script>
+</body>
+</html>

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tidewatch — Crew</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#0d2b3e" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <div class="notice" id="setupNotice" hidden>Tidewatch isn't connected to its database yet. Follow the steps in <b>README.md</b> in this folder.</div>
+
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="index.html"><span class="brand__mark">🌊</span><div>Tidewatch Crew<small id="shopName"></small></div></a>
+      <div class="top__right">
+        <nav class="tabs"><a href="index.html">Diver view ↗</a></nav>
+        <div class="user" id="userArea"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- shown until a crew member is signed in -->
+    <div class="gate card" id="gate">
+      <h1 id="gateTitle">Crew sign-in</h1>
+      <p id="gateText">Sign in with your crew account to post today's conditions.</p>
+      <button class="btn" id="gateBtn" data-auth="signin">Sign in</button>
+    </div>
+
+    <div id="dash" hidden>
+      <div class="head">
+        <div><h1>Morning update</h1><p>Post the conditions once — every diver sees them straight away.</p></div>
+      </div>
+
+      <div class="grid crew-grid">
+        <!-- conditions -->
+        <div class="card">
+          <h2>Conditions</h2>
+          <p class="sub" id="condStatus">Loading…</p>
+          <form id="condForm" novalidate>
+            <div class="row2">
+              <label class="field">Day<input type="date" name="day" required /></label>
+              <label class="field">Overall
+                <select name="overall">
+                  <option value="good">Good to dive</option>
+                  <option value="caution">Dive with caution</option>
+                  <option value="no-dive">No diving today</option>
+                </select>
+              </label>
+            </div>
+            <div class="row3">
+              <label class="field">Water °C<input type="number" name="water_temp" step="0.5" min="-2" max="40" /></label>
+              <label class="field">Visibility m<input type="number" name="visibility" step="1" min="0" max="60" /></label>
+              <label class="field">Swell m<input type="number" name="swell_m" step="0.1" min="0" max="15" /></label>
+            </div>
+            <div class="row2">
+              <label class="field">Current kn<input type="number" name="current_kn" step="0.1" min="0" max="10" /></label>
+              <label class="field">Current note<input name="current_note" maxlength="80" placeholder="Mild, flowing north-east" /></label>
+            </div>
+            <label class="field">Wind / swell note<input name="wind_note" maxlength="80" placeholder="Wind 9 kn from the south" /></label>
+            <label class="field">Message to divers (optional)<textarea name="note" rows="2" maxlength="300" placeholder="Boat leaves at 08:00 sharp today."></textarea></label>
+
+            <div>
+              <p class="field" style="margin-bottom:.4rem">Tide times</p>
+              <div class="tide-rows" id="tideRows"></div>
+              <button type="button" class="linkbtn" id="addTide" style="margin-top:.5rem">+ Add a tide</button>
+            </div>
+            <div class="tide"><svg viewBox="0 0 600 200" id="tidePreview" role="img" aria-label="Tide preview"></svg></div>
+
+            <p class="err" id="condErr"></p>
+            <button type="submit" class="btn" id="saveCond">Publish conditions</button>
+          </form>
+        </div>
+
+        <!-- sites -->
+        <div class="card">
+          <h2>Dive sites</h2>
+          <p class="sub">Changes save as soon as you pick a status.</p>
+          <div id="siteRows"></div>
+          <details style="margin-top:1rem">
+            <summary class="linkbtn" style="list-style:none">+ Add a dive site</summary>
+            <form id="siteForm" novalidate style="margin-top:.75rem">
+              <label class="field">Name<input name="name" required maxlength="60" /></label>
+              <div class="row3">
+                <label class="field">Type<input name="kind" maxlength="40" placeholder="Reef" /></label>
+                <label class="field">Depth<input name="depth_range" maxlength="20" placeholder="5–18 m" /></label>
+                <label class="field">Level<input name="level" maxlength="30" placeholder="All levels" /></label>
+              </div>
+              <button type="submit" class="btn btn--ghost">Add site</button>
+            </form>
+          </details>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Sign in -->
+  <dialog id="authDialog">
+    <form id="authForm" novalidate>
+      <h2 id="authTitle">Sign in</h2>
+      <label class="field" id="nameRow" hidden>Your name<input name="display_name" maxlength="40" autocomplete="name" /></label>
+      <label class="field">Email<input type="email" name="email" required autocomplete="email" /></label>
+      <label class="field">Password<input type="password" name="password" required minlength="8" autocomplete="current-password" /></label>
+      <p class="switch" id="authSwitch"></p>
+      <p class="err" id="authErr"></p>
+      <div class="actions">
+        <button type="button" class="btn btn--ghost" id="authCancel">Cancel</button>
+        <button type="submit" class="btn" id="authSubmit">Sign in</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module">
+    import { db, configured, SHOP, $, esc, todayISO, num, myProfile, setupAuthDialog, signOut, renderTide, toast } from "./lib.js";
+
+    $("#shopName").textContent = SHOP.name;
+    if (!configured) {
+      $("#setupNotice").hidden = false;
+      $("#gateText").textContent = "Connect the database first (see README.md), then sign in here.";
+      $("#gateBtn").hidden = true;
+    }
+
+    const auth = configured ? setupAuthDialog(() => start()) : null;
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-auth]");
+      if (b && auth) auth.open(b.dataset.auth);
+    });
+
+    async function start() {
+      if (!configured) return;
+      const me = await myProfile();
+      const area = $("#userArea");
+      if (me) {
+        area.innerHTML = `<span>${esc(me.name)}</span><button class="btn-top" id="signOut">Sign out</button>`;
+        $("#signOut").onclick = async () => { await signOut(); start(); };
+      } else {
+        area.innerHTML = "";
+      }
+      const isCrew = me?.role === "crew";
+      $("#gate").hidden = isCrew;
+      $("#dash").hidden = !isCrew;
+      if (me && !isCrew) {
+        $("#gateTitle").textContent = "No crew access yet";
+        $("#gateText").textContent = `You're signed in as ${me.name}, but this account isn't set up as crew. Ask the shop owner to give you crew access.`;
+        $("#gateBtn").hidden = true;
+      } else if (!me) {
+        $("#gateTitle").textContent = "Crew sign-in";
+        $("#gateText").textContent = "Sign in with your crew account to post today's conditions.";
+        $("#gateBtn").hidden = false;
+      }
+      if (isCrew) { loadConditions(todayISO()); loadSites(); }
+    }
+
+    // ---------- conditions ----------
+    const cf = $("#condForm");
+    const FIELDS = ["overall", "water_temp", "visibility", "current_kn", "current_note", "swell_m", "wind_note", "note"];
+
+    const tideRow = (t = {}) => {
+      const row = document.createElement("div");
+      row.className = "tide-row";
+      row.innerHTML = `
+        <input type="time" aria-label="Time" value="${esc(t.time || "")}" />
+        <select aria-label="High or low"><option value="high">High</option><option value="low">Low</option></select>
+        <input type="number" step="0.1" min="-2" max="15" aria-label="Height in metres" placeholder="m" value="${t.height ?? ""}" />
+        <button type="button" class="x" aria-label="Remove this tide">×</button>`;
+      row.querySelector("select").value = t.type === "low" ? "low" : "high";
+      row.querySelector(".x").onclick = () => { row.remove(); preview(); };
+      row.addEventListener("input", preview);
+      $("#tideRows").appendChild(row);
+    };
+    const readTides = () => [...document.querySelectorAll(".tide-row")].map((r) => {
+      const [time, type, height] = r.querySelectorAll("input, select");
+      return { time: time.value, type: type.value, height: height.value === "" ? null : Number(height.value) };
+    }).filter((t) => t.time && t.height !== null).sort((a, b) => a.time.localeCompare(b.time));
+    const preview = () => renderTide($("#tidePreview"), readTides());
+    $("#addTide").onclick = () => tideRow();
+
+    async function loadConditions(day) {
+      cf.day.value = day;
+      const { data, error } = await db.from("conditions").select("*").eq("day", day).maybeSingle();
+      if (error) return toast("Couldn't load conditions.", true);
+      FIELDS.forEach((f) => (cf[f].value = data?.[f] ?? (f === "overall" ? "good" : "")));
+      $("#tideRows").innerHTML = "";
+      (data?.tides?.length ? data.tides : [{}, {}, {}, {}]).forEach(tideRow);
+      preview();
+      $("#condStatus").textContent = data
+        ? "Published " + new Date(data.updated_at).toLocaleString(undefined, { weekday: "short", hour: "2-digit", minute: "2-digit" }) + " — edit and publish again to update."
+        : "Nothing published for this day yet.";
+    }
+    cf.day.addEventListener("change", () => cf.day.value && loadConditions(cf.day.value));
+
+    cf.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("#condErr").textContent = "";
+      if (!cf.checkValidity()) { $("#condErr").textContent = "Some numbers are out of range — check the highlighted fields."; cf.reportValidity(); return; }
+      const user = (await db.auth.getUser()).data.user;
+      const row = { day: cf.day.value, tides: readTides(), updated_at: new Date().toISOString(), updated_by: user?.id };
+      FIELDS.forEach((f) => {
+        const v = cf[f].value.trim();
+        row[f] = ["water_temp", "visibility", "current_kn", "swell_m"].includes(f) ? num(v) : (v || null);
+      });
+      row.overall = row.overall || "good";
+      $("#saveCond").disabled = true;
+      const { error } = await db.from("conditions").upsert(row);
+      $("#saveCond").disabled = false;
+      if (error) { $("#condErr").textContent = "Couldn't publish: " + error.message; return; }
+      toast("Conditions published");
+      loadConditions(row.day);
+    });
+
+    // ---------- sites ----------
+    async function loadSites() {
+      const { data, error } = await db.from("sites").select("*").order("sort").order("name");
+      if (error) return toast("Couldn't load dive sites.", true);
+      $("#siteRows").innerHTML = data.map((s) => `
+        <div class="site-edit" data-id="${s.id}">
+          <div><b>${esc(s.name)}</b><span class="meta">${[s.kind, s.depth_range, s.level].filter(Boolean).map(esc).join(" · ")}</span></div>
+          <select aria-label="Status for ${esc(s.name)}">
+            <option value="open">Open</option><option value="caution">Caution</option><option value="closed">Closed</option>
+          </select>
+          <input aria-label="Status note for ${esc(s.name)}" maxlength="60" placeholder="Note (optional)" value="${esc(s.status_note || "")}" />
+          <button class="x" aria-label="Delete ${esc(s.name)}">×</button>
+        </div>`).join("") || `<p class="sub">No dive sites yet — add one below.</p>`;
+      data.forEach((s) => (document.querySelector(`[data-id="${s.id}"] select`).value = s.status));
+    }
+
+    const saveSite = async (rowEl) => {
+      const [status, note] = rowEl.querySelectorAll("select, input");
+      const { error } = await db.from("sites")
+        .update({ status: status.value, status_note: note.value.trim() || null, updated_at: new Date().toISOString() })
+        .eq("id", rowEl.dataset.id);
+      toast(error ? "Couldn't save: " + error.message : "Site updated", !!error);
+    };
+    $("#siteRows").addEventListener("change", (e) => {
+      const rowEl = e.target.closest(".site-edit");
+      if (rowEl) saveSite(rowEl);
+    });
+    $("#siteRows").addEventListener("click", async (e) => {
+      if (!e.target.matches(".x")) return;
+      const rowEl = e.target.closest(".site-edit");
+      const name = rowEl.querySelector("b").textContent;
+      if (!confirm(`Delete ${name}? Divers' past logs keep the name.`)) return;
+      const { error } = await db.from("sites").delete().eq("id", rowEl.dataset.id);
+      if (error) return toast("Couldn't delete: " + error.message, true);
+      toast("Site deleted");
+      loadSites();
+    });
+
+    const sf = $("#siteForm");
+    sf.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!sf.name.value.trim()) return toast("Give the site a name.", true);
+      const { error } = await db.from("sites").insert({
+        name: sf.name.value.trim(), kind: sf.kind.value.trim() || null,
+        depth_range: sf.depth_range.value.trim() || null, level: sf.level.value.trim() || null, sort: 99,
+      });
+      if (error) return toast("Couldn't add the site: " + error.message, true);
+      sf.reset();
+      toast("Site added");
+      loadSites();
+    });
+
+    start();
+  </script>
+</body>
+</html>
