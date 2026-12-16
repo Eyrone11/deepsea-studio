@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moorings — Case study · deep.sea</title>
+  <meta name="description" content="Moorings, a berth-booking system for a small marina, with accounts, no double bookings and a harbour office dashboard. Built with Laravel. A demo project by deep.sea." />
+  <meta name="theme-color" content="#121b1f" />
+  <link rel="canonical" href="https://deepsea-studio.netlify.app/work/moorings/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://deepsea-studio.netlify.app/work/moorings/" />
+  <meta property="og:site_name" content="deep.sea" />
+  <meta property="og:title" content="Moorings — Case study · deep.sea" />
+  <meta property="og:description" content="A marina berth-booking system built with Laravel. A demo project by deep.sea." />
+  <meta property="og:image" content="https://deepsea-studio.netlify.app/share.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://deepsea-studio.netlify.app/share.jpg" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23071219'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%233ee0c8'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../styles.css" />
+  <style>
+    .cs-hero { padding: 9rem 0 5rem; background: linear-gradient(180deg, #0a1a23 0%, var(--abyss) 70%, #040b10 100%); }
+    .cs-hero .back { font-family: var(--mono); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--mist); display: inline-block; margin-bottom: 2.5rem; }
+    .cs-hero .back:hover { color: var(--glow); }
+    .cs-hero__grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 3rem; align-items: end; position: relative; z-index: 1; }
+    .cs-hero .hero__lead { margin: 1.75rem 0 0; }
+    .facts { border-top: 1px solid var(--abyss-line); }
+    .facts div { display: grid; grid-template-columns: 110px 1fr; gap: 1rem; padding: .85rem 0; border-bottom: 1px solid var(--abyss-line); font-size: .95rem; }
+    .facts dt { font-family: var(--mono); font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--mist); padding-top: .2rem; }
+    .demo-note { display: inline-flex; gap: .6rem; align-items: center; font-family: var(--mono); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase;
+      border: 1px solid rgba(62,224,200,.4); color: var(--glow); border-radius: 999px; padding: .4rem .9rem; margin-top: 2rem; }
+
+    .browser { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--ink-line); background: #fff; box-shadow: 0 40px 80px -40px rgba(15,26,32,.45); }
+    .browser__bar { display: flex; align-items: center; gap: .45rem; padding: .7rem .9rem; background: var(--sand-2); border-bottom: 1px solid var(--ink-line); }
+    .browser__bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--panel); }
+    .browser__bar span { margin-left: .75rem; flex: 1; max-width: 360px; background: var(--sand); border-radius: 999px; padding: .2rem .9rem; font-family: var(--mono); font-size: .7rem; color: var(--ink-soft); }
+    .browser iframe { width: 100%; height: 720px; border: 0; display: block; }
+    .figrow { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 1rem; }
+
+    .brief { display: grid; grid-template-columns: 1fr 2fr; gap: 3rem; padding: 3rem 0; border-top: 1px solid var(--ink-line); }
+    .brief:last-child { border-bottom: 1px solid var(--ink-line); }
+    .brief h3 { font-size: 1.8rem; }
+    .brief p, .brief li { color: var(--ink-soft); font-size: 1.08rem; }
+    .brief p + p { margin-top: 1rem; }
+    .brief ul li { padding: .6rem 0; border-bottom: 1px dashed var(--ink-line); }
+    .brief ul li b { color: var(--ink); font-weight: 600; }
+    .brief ul li::before { content: "—"; color: var(--glow-deep); margin-right: .6rem; }
+    .stack { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; }
+    .stack span { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--ink-line); border-radius: 999px; padding: .35rem .8rem; color: var(--ink-soft); }
+
+    .next { text-align: left; }
+    .next .hero__cta { margin-top: 2.5rem; }
+    @media (max-width: 980px) {
+      .cs-hero__grid, .brief { grid-template-columns: 1fr; gap: 1.5rem; }
+      .browser iframe { height: 640px; }
+    }
+    .browser--phone { max-width: 440px; margin: 0 auto; border-radius: 36px; border: 10px solid #0b161d; }
+    .browser--phone .browser__bar { display: none; }
+    .browser--phone iframe { height: 780px; }
+    .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .shots figure { margin: 0; }
+    .shots img { width: 100%; display: block; border-radius: var(--radius); border: 1px solid var(--ink-line); box-shadow: 0 30px 60px -40px rgba(15,26,32,.45); }
+    .shots__wide { grid-column: 1 / -1; }
+    .shots figcaption { margin-top: .75rem; font-size: .92rem; color: var(--ink-soft); }
+    .shots figcaption span { font-family: var(--mono); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--glow-deep); margin-right: .4rem; }
+    .code { margin-top: 2.5rem; border-radius: var(--radius); overflow: hidden; background: var(--abyss); color: var(--foam); }
+    .code__bar { display: flex; justify-content: space-between; padding: .7rem 1.1rem; font-family: var(--mono); font-size: .7rem; letter-spacing: .08em; color: var(--mist); border-bottom: 1px solid rgba(255,255,255,.08); }
+    .code pre { margin: 0; padding: 1.3rem 1.2rem; overflow-x: auto; font-family: var(--mono); font-size: .82rem; line-height: 1.65; }
+    .code i { color: var(--glow); font-style: normal; opacity: .75; }
+    @media (max-width: 980px) { .shots { grid-template-columns: 1fr; } }
+    .loop { counter-reset: s; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 2rem; }
+    .loop li { list-style: none; border-top: 2px solid var(--glow-deep); padding-top: .9rem; color: var(--ink-soft); font-size: .98rem; }
+    .loop li::before { counter-increment: s; content: "0" counter(s); display: block; font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; color: var(--glow-deep); margin-bottom: .4rem; }
+    .loop li b { color: var(--ink); display: block; margin-bottom: .2rem; }
+    .shots--chat { grid-template-columns: 1.6fr 1fr; align-items: start; }
+    .shots--chat figure:nth-child(2) img { max-width: 250px; margin: 0 auto; }
+    .shots--chat figure:nth-child(2) figcaption { text-align: center; }
+    @media (max-width: 980px) { .loop { grid-template-columns: 1fr 1fr; } .shots--chat { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav" id="top">
+    <div class="container nav__inner">
+      <a href="../../index.html" class="logo">deep<span class="dot">.</span>sea</a>
+      <nav class="nav__links" id="navLinks">
+        <a href="../../index.html#services"><i>i.</i> Services</a>
+        <a href="../../index.html#work"><i>ii.</i> Work</a>
+        <a href="../../index.html#process"><i>iii.</i> Process</a>
+        <a href="../../index.html#pricing"><i>iv.</i> Pricing</a>
+        <a href="../../index.html#contact" class="btn btn--outline btn--small">Start a dive</a>
+      </nav>
+      <button class="nav__toggle" id="navToggle" aria-label="Toggle menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="cs-hero dark">
+      <div class="container">
+        <a class="back" href="../../index.html#work">← Back to all work</a>
+        <p class="label reveal"><span>Fig. 3e</span><b class="rule"></b>Case study · Booking system · Laravel</p>
+        <div class="cs-hero__grid">
+          <div>
+            <h1 class="display reveal">Moor<em>ings</em><span class="dot">.</span></h1>
+            <p class="hero__lead reveal">Online berth booking for a small marina. Visiting boaters see which berths fit their boat and are free for every night of their stay, then book in a minute. The harbour office sees the whole quay at a glance.</p>
+            <div class="hero__cta reveal" style="margin-top:2rem">
+              <a href="demo/index.html" class="btn" target="_blank" rel="noopener">Try the app ↗</a>
+              <a href="demo/harbour.html" class="link" target="_blank" rel="noopener">Open the harbour office ↗</a>
+            </div>
+            <p class="demo-note reveal">● Demo project · fictional marina, no payments</p>
+          </div>
+          <dl class="facts reveal">
+            <div><dt>Client</dt><dd>Saltmarsh Quay (fictional)</dd></div>
+            <div><dt>Type</dt><dd>Booking system · Staff dashboard</dd></div>
+            <div><dt>Scope</dt><dd>Design, Laravel build, accounts &amp; booking rules</dd></div>
+            <div><dt>Stack</dt><dd>Laravel 13 · PHP 8.5 · SQLite</dd></div>
+            <div><dt>Year</dt><dd>2026</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="section light">
+      <div class="container">
+        <div class="shots shots--chat reveal">
+          <figure><img src="img/moorings-search.jpg" alt="Moorings search results showing four free berths with prices for a three-night stay" /><figcaption><span>Fig. 3e.1</span> <b>Find a berth</b>. Dates and boat length in, and only berths that fit and are free every night come back, priced for the whole stay. The strip above shows how busy the next two weeks are.</figcaption></figure>
+          <figure><img src="img/moorings-phone.jpg" alt="Moorings search results on a phone" /><figcaption><span>Fig. 3e.2</span> <b>On a phone</b>, for skippers booking from the boat.</figcaption></figure>
+          <figure class="shots__wide"><img src="img/moorings-harbour.jpg" alt="Harbour office dashboard with today's numbers and a two-week berth plan" /><figcaption><span>Fig. 3e.3</span> <b>The harbour office</b>. Tonight&rsquo;s occupancy, today&rsquo;s arrivals and departures, the value booked, and a berth plan with every stay drawn as a bar.</figcaption></figure>
+          <figure><img src="img/moorings-manage.jpg" alt="A booking opened on the berth plan with buttons to cancel or mark it arrived" /><figcaption><span>Fig. 3e.4</span> <b>One click to check a boat in</b>. Staff open any booking on the plan and move it on: arrived, departed or cancelled.</figcaption></figure>
+          <figure><img src="img/moorings-book.jpg" alt="Booking form for berth B4 with dates, price and boat details" /><figcaption><span>Fig. 3e.5</span> <b>Booking</b>. The price is worked out on the server, never trusted from the browser.</figcaption></figure>
+        </div>
+        <div class="figrow reveal" style="margin-top:2rem;align-items:center">
+          <p class="figcap" style="margin:0"><span>Try it</span> A browser copy of Moorings: search, book, cancel, then log in to the harbour office as <b>harbour@saltmarsh.test</b> / <b>harbour-demo-1</b>. Bookings stay in your own browser.</p>
+          <a href="demo/index.html" class="btn" target="_blank" rel="noopener">Try the app ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section light light--alt">
+      <div class="container">
+        <p class="label reveal"><span>How it works</span><b class="rule"></b>The hard part</p>
+        <h2 class="display reveal" style="max-width:820px">Two skippers, one berth, the same second. Only <em>one</em> gets it<span class="dot">.</span></h2>
+        <ol class="loop reveal">
+          <li><b>Search</b>Free berths are the ones that fit the boat, are open, and have no booked night anywhere in the stay.</li>
+          <li><b>One row per night</b>A booking for three nights writes three rows: berth B4 on the 17th, 18th and 19th.</li>
+          <li><b>The database says no</b>Berth plus night must be unique, so a second booking for any of those nights can&rsquo;t be saved, however fast it arrives.</li>
+          <li><b>A polite answer</b>The loser sees &ldquo;that berth has just been booked&rdquo; and searches again. Nobody is charged twice or double-parked.</li>
+        </ol>
+        <div class="code reveal">
+          <div class="code__bar"><span>app/Services/BookingService.php</span><span>excerpt</span></div>
+<pre><code>try {
+    return DB::transaction(function () use ($berth, $stay, $user) {
+        $booking = $user-&gt;bookings()-&gt;create([...]);   <i>// price set here, not by the browser</i>
+
+        foreach ($stay-&gt;nights() as $night) {           <i>// one row per night</i>
+            $booking-&gt;nights()-&gt;create(['berth_id' =&gt; $berth-&gt;id, 'night' =&gt; $night]);
+        }
+        return $booking;
+    });
+} catch (UniqueConstraintViolationException) {         <i>// unique(berth_id, night)</i>
+    throw ValidationException::withMessages(['berth' =&gt; 'Sorry, that berth has just been booked…']);
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="section light">
+      <div class="container">
+        <p class="label reveal"><span>The brief</span><b class="rule"></b>Problem · Build · Outcome</p>
+        <div class="brief reveal"><h3>The problem</h3><div><p>Small marinas often still book visitors by phone and a paper chart. Skippers ring around on the way in, and the office juggles a whiteboard that is easy to get wrong.</p><p>The goal was a booking site boaters can use on their own, with a clear view for the harbour office, and no chance of the same berth going to two boats.</p></div></div>
+        <div class="brief reveal"><h3>What we built</h3><div><ul>
+          <li><b>Accounts in Laravel</b>: register, log in, &ldquo;remember me&rdquo;, forgot and reset password, and a pause after five wrong passwords.</li>
+          <li><b>Smart search</b>: only berths that fit the boat and are free for the whole stay, with the full price shown up front.</li>
+          <li><b>No double bookings</b>, enforced by the database itself, not just by the page. Back-to-back stays still work.</li>
+          <li><b>Your bookings only</b>: boaters see and cancel their own bookings, up to the day before arrival. Anyone else&rsquo;s is simply &ldquo;not found&rdquo;.</li>
+          <li><b>Harbour office</b>: live numbers, a two-week berth plan, check-in and check-out, prices and closing a berth. Staff only, and you can&rsquo;t sign yourself up as staff.</li>
+          <li><b>Fair prices</b>: a new nightly price applies to new bookings only. Existing bookings keep what they were quoted.</li>
+          <li><b>Tested</b>: 19 automated tests cover accounts, search, the booking rules, privacy and the staff pages.</li>
+        </ul><div class="stack"><span>Laravel 13</span><span>PHP 8.5</span><span>SQLite</span><span>Blade</span><span>PHPUnit</span><span>Docker</span></div></div></div>
+        <div class="brief reveal"><h3>Outcome</h3><div><p>Moorings is a self-initiated demo. The marina and its boats are invented, but the accounts, rules and dashboard are real, working code.</p><p>The same pattern of nights, resources and a staff view fits anything booked by the night or the slot: holiday lets, campsites, meeting rooms, equipment hire.</p></div></div>
+      </div>
+    </section>
+
+    <section class="section dark next">
+      <div class="specks specks--soft" aria-hidden="true"></div>
+      <div class="container" style="position:relative;z-index:1">
+        <p class="label reveal"><span>Next</span><b class="rule"></b>Start here</p>
+        <h2 class="display reveal">Have a project <em>down there</em><span class="dot">?</span></h2>
+        <div class="hero__cta reveal">
+          <a href="../../index.html#contact" class="btn">Start a project</a>
+          <a href="../../index.html#work" class="link">See more work</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer dark">
+    <div class="container">
+      <div class="ruler" aria-hidden="true"></div>
+      <div class="caption-row">
+        <span>© <span id="year"></span> deep.sea. All rights reserved.</span>
+        <span>Fig. ∞ — Seabed reached. Still diving.</span>
+      </div>
+    </div>
+    <svg class="seabed" viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  </footer>
+
+  <script src="../../script.js"></script>
+</body>
+</html>

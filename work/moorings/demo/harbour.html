@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moorings · Harbour office</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#10263a" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310263a'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23e2572c' stroke-width='3'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <div class="notice" id="setupNotice" hidden>Moorings isn't connected to its database yet. Follow the steps in <b>README.md</b> in this folder.</div>
+
+  <header class="top">
+    <div class="wrap top__inner">
+      <a class="brand" href="index.html">
+        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#f5f1e8"/><circle cx="17" cy="17" r="8" fill="none" stroke="#e2572c" stroke-width="3.5"/><path d="M17 4v6M17 24v6M4 17h6M24 17h6" stroke="#10263a" stroke-width="2"/></svg>
+        <div>Harbour office<small id="marinaName"></small></div>
+      </a>
+      <div class="top__right">
+        <a class="btn btn--small btn--light" href="index.html">Booking page</a>
+        <div class="user" id="userArea"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="locked" id="locked" hidden>
+      <h1 id="lockedTitle">Harbour staff only</h1>
+      <p class="muted" id="lockedText">Sign in with a harbour staff account to see the berth plan.</p>
+      <form class="dlg" id="loginForm" style="width:min(380px,100%);text-align:left">
+        <label class="field">Email<input type="email" id="email" required autocomplete="email" /></label>
+        <label class="field">Password<input type="password" id="pass" required autocomplete="current-password" /></label>
+        <p class="error" id="loginError" role="alert"></p>
+        <button class="btn" type="submit">Sign in</button>
+      </form>
+    </div>
+
+    <div class="dash" id="dash" hidden>
+      <div class="stats">
+        <div class="stat"><span>Occupied tonight</span><b id="sTonight">–</b></div>
+        <div class="stat"><span>Arriving today</span><b id="sArr">–</b></div>
+        <div class="stat"><span>Leaving today</span><b id="sDep">–</b></div>
+        <div class="stat"><span>Booked, next 14 nights</span><b id="sValue">–</b></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head">
+          <h2>Berth plan</h2>
+          <div class="panel__tools">
+            <button class="btn btn--small btn--ghost" id="prev" aria-label="Previous week">← Week</button>
+            <input type="date" id="from" class="field" style="border:1px solid var(--line);border-radius:8px;padding:.35rem .5rem;background:var(--paper)" aria-label="Plan starts on" />
+            <button class="btn btn--small btn--ghost" id="next" aria-label="Next week">Week →</button>
+            <button class="btn btn--small" id="todayBtn">Today</button>
+          </div>
+        </div>
+        <div class="planner"><div class="grid" id="grid"></div></div>
+        <div class="legend" style="margin-top:.75rem"><span><i></i>Confirmed</span><span><i class="a"></i>Arrived</span><span><i class="d"></i>Departed</span><span>Click a booking to manage it.</span></div>
+      </div>
+
+      <div class="two">
+        <div class="panel"><div class="panel__head"><h2>Arriving today</h2></div><div class="list" id="arrList"></div></div>
+        <div class="panel"><div class="panel__head"><h2>Leaving today</h2></div><div class="list" id="depList"></div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h2>Berths and prices</h2><span class="muted">Changes save straight away. New prices apply to new bookings only.</span></div>
+        <div style="overflow-x:auto"><table class="table"><thead><tr><th>Berth</th><th>Pontoon</th><th>Max length</th><th>Power</th><th>Price a night (£)</th><th>Open for booking</th></tr></thead><tbody id="berthRows"></tbody></table></div>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="bkDlg">
+    <div class="dlg">
+      <h2 id="bkTitle"></h2>
+      <div class="dlg__summary" id="bkInfo"></div>
+      <div class="dlg__row" id="bkActions"></div>
+    </div>
+  </dialog>
+
+  <script type="module">
+    import { db, configured, MARINA, $, esc, todayISO, addDays, nightsBetween, niceDate, money, STATUS,
+             toast, friendly, currentUser, isStaff, signIn, signOut } from "./lib.js";
+
+    $("#marinaName").textContent = MARINA.name;
+    if (!configured) $("#setupNotice").hidden = false;
+
+    const DAYS = 14;
+    const today = todayISO();
+    let from = today;
+    let berths = [];
+    let bookings = [];
+
+    // ---------- who is this? ----------
+    async function boot() {
+      const user = await currentUser();
+      const area = $("#userArea");
+      area.innerHTML = user ? `<span>${esc(user.email)}</span><button class="btn btn--small btn--ghost" id="outBtn">Sign out</button>` : "";
+      if (user) $("#outBtn").onclick = async () => { await signOut(); boot(); };
+
+      const staff = user ? await isStaff() : false;
+      $("#dash").hidden = !staff;
+      $("#locked").hidden = staff;
+      $("#loginForm").hidden = Boolean(user);
+      if (user && !staff) {
+        $("#lockedTitle").textContent = "This account isn't harbour staff";
+        $("#lockedText").innerHTML = `You're signed in as ${esc(user.email)}. Ask the harbour master to add you as staff (see README.md), or <a href="index.html">go to the booking page</a>.`;
+      } else if (!user) {
+        $("#lockedTitle").textContent = "Harbour staff only";
+        $("#lockedText").textContent = "Sign in with a harbour staff account to see the berth plan.";
+      }
+      if (staff) await load();
+    }
+
+    $("#loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("#loginError").textContent = "";
+      try { await signIn($("#email").value.trim(), $("#pass").value); boot(); }
+      catch (err) { $("#loginError").textContent = friendly(err); }
+    });
+
+    // ---------- load everything for the visible fortnight ----------
+    async function load() {
+      // cover both the visible fortnight and the next 14 nights (for the stats)
+      const lo = from < today ? from : today;
+      const hiA = addDays(from, DAYS), hiB = addDays(today, DAYS);
+      const hi = hiA > hiB ? hiA : hiB;
+      const [b, k] = await Promise.all([
+        db.from("moorings_berths").select("*").order("pontoon").order("code"),
+        db.from("moorings_bookings").select("*")
+          .neq("status", "cancelled")
+          .lt("arrive", hi)
+          .gte("depart", lo)   // includes boats leaving today
+          .order("arrive"),
+      ]);
+      if (b.error || k.error) return toast(friendly(b.error || k.error), true);
+      berths = b.data; bookings = k.data;
+      $("#from").value = from;
+      renderStats(); renderGrid(); renderToday(); renderBerths();
+    }
+
+    function renderStats() {
+      const open = berths.filter((b) => b.is_open).length;
+      const tonight = bookings.filter((k) => k.arrive <= today && k.depart > today && k.status !== "departed").length;
+      $("#sTonight").textContent = `${tonight}/${open}`;
+      $("#sArr").textContent = bookings.filter((k) => k.arrive === today && k.status === "confirmed").length;
+      $("#sDep").textContent = bookings.filter((k) => k.depart === today && k.status === "arrived").length;
+      // value of nights falling in the next 14 nights
+      const end = addDays(today, DAYS);
+      let pence = 0;
+      for (const k of bookings) {
+        const s = k.arrive > today ? k.arrive : today, e = k.depart < end ? k.depart : end;
+        const n = nightsBetween(s, e);
+        if (n > 0) pence += Math.round(k.total_pence / nightsBetween(k.arrive, k.depart)) * n;
+      }
+      $("#sValue").textContent = money(pence);
+    }
+
+    function renderGrid() {
+      const grid = $("#grid");
+      grid.style.gridTemplateColumns = `110px repeat(${DAYS}, minmax(48px, 1fr))`;
+      let html = `<div class="grid__day"></div>`;
+      for (let i = 0; i < DAYS; i++) {
+        const d = addDays(from, i);
+        html += `<div class="grid__day ${d === today ? "is-today" : ""}">${esc(niceDate(d, { weekday: "short" }))}<b>${esc(niceDate(d, { day: "numeric" }))}</b></div>`;
+      }
+      berths.forEach((b, r) => {
+        const row = r + 2;
+        html += `<div class="grid__berth ${b.is_open ? "" : "is-closed"}" style="grid-row:${row};grid-column:1">${esc(b.code)} <small>${b.max_length_m} m</small></div>`;
+        for (let i = 0; i < DAYS; i++) html += `<div class="grid__cell" style="grid-row:${row};grid-column:${i + 2}"></div>`;
+        for (const k of bookings.filter((k) => k.berth_id === b.id)) {
+          const start = Math.max(0, nightsBetween(from, k.arrive));
+          const end = Math.min(DAYS, nightsBetween(from, k.depart));
+          if (end <= 0 || start >= DAYS) continue;
+          html += `<button class="bar ${k.status}" data-id="${k.id}" style="grid-row:${row};grid-column:${start + 2} / ${end + 2}"
+            title="${esc(k.boat_name)} · ${esc(k.skipper_name)} · ${esc(niceDate(k.arrive))} → ${esc(niceDate(k.depart))}">${esc(k.boat_name)}</button>`;
+        }
+      });
+      grid.innerHTML = html;
+      grid.querySelectorAll(".bar").forEach((el) => el.addEventListener("click", () => openBooking(Number(el.dataset.id))));
+    }
+
+    function line(k, action) {
+      const b = berths.find((x) => x.id === k.berth_id);
+      return `<div class="row"><div><b>${esc(b?.code)} · ${esc(k.boat_name)}</b><small>${esc(k.skipper_name)}${k.phone ? " · " + esc(k.phone) : ""} · ${esc(k.reference)}</small></div>${action}</div>`;
+    }
+    function renderToday() {
+      const arr = bookings.filter((k) => k.arrive === today && k.status === "confirmed");
+      const dep = bookings.filter((k) => k.depart === today && k.status === "arrived");
+      $("#arrList").innerHTML = arr.length ? arr.map((k) => line(k, `<button class="btn btn--small" data-status="arrived" data-id="${k.id}">Arrived</button>`)).join("") : `<p class="muted">No more arrivals today.</p>`;
+      $("#depList").innerHTML = dep.length ? dep.map((k) => line(k, `<button class="btn btn--small btn--ghost" data-status="departed" data-id="${k.id}">Departed</button>`)).join("") : `<p class="muted">Nobody else is due to leave today.</p>`;
+      document.querySelectorAll(".list [data-status]").forEach((btn) => btn.addEventListener("click", () => setStatus(Number(btn.dataset.id), btn.dataset.status)));
+    }
+
+    function renderBerths() {
+      $("#berthRows").innerHTML = berths.map((b) => `<tr>
+        <td><b>${esc(b.code)}</b></td><td>${esc(b.pontoon)}</td><td>${b.max_length_m} m</td><td>${b.has_power ? "Yes" : "No"}</td>
+        <td><input type="number" min="0" step="0.5" value="${(b.price_per_night_pence / 100).toFixed(2)}" data-price="${b.id}" aria-label="Price a night for ${esc(b.code)}" /></td>
+        <td><label class="switch"><input type="checkbox" ${b.is_open ? "checked" : ""} data-open="${b.id}" /> ${b.is_open ? "Open" : "Closed"}</label></td></tr>`).join("");
+      document.querySelectorAll("[data-price]").forEach((el) => el.addEventListener("change", async () => {
+        const pence = Math.round(Number(el.value) * 100);
+        if (!(pence >= 0)) return toast("Please enter a price.", true);
+        const { error } = await db.from("moorings_berths").update({ price_per_night_pence: pence }).eq("id", el.dataset.price);
+        if (error) return toast(friendly(error), true);
+        toast("Price saved"); load();
+      }));
+      document.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("change", async () => {
+        const { error } = await db.from("moorings_berths").update({ is_open: el.checked }).eq("id", el.dataset.open);
+        if (error) return toast(friendly(error), true);
+        toast(el.checked ? "Berth opened" : "Berth closed to new bookings"); load();
+      }));
+    }
+
+    // ---------- one booking ----------
+    function openBooking(id) {
+      const k = bookings.find((x) => x.id === id);
+      const b = berths.find((x) => x.id === k.berth_id);
+      const n = nightsBetween(k.arrive, k.depart);
+      $("#bkTitle").textContent = `${k.boat_name} · berth ${b.code}`;
+      $("#bkInfo").innerHTML = `<span><b>${esc(k.reference)}</b> · ${STATUS[k.status]}</span>
+        <span>${esc(niceDate(k.arrive, { weekday: "long", day: "numeric", month: "long" }))} → ${esc(niceDate(k.depart, { weekday: "long", day: "numeric", month: "long" }))} (${n} night${n > 1 ? "s" : ""})</span>
+        <span>Skipper: ${esc(k.skipper_name)}${k.phone ? " · " + esc(k.phone) : ""}</span>
+        <span>Boat: ${k.boat_length_m} m · Total ${money(k.total_pence)}</span>`;
+      const acts = [`<button class="btn btn--ghost" data-close>Close</button>`];
+      if (k.status === "confirmed") acts.push(`<button class="btn btn--ghost" data-set="cancelled">Cancel booking</button>`, `<button class="btn" data-set="arrived">Mark arrived</button>`);
+      if (k.status === "arrived") acts.push(`<button class="btn" data-set="departed">Mark departed</button>`);
+      $("#bkActions").innerHTML = acts.join("");
+      $("#bkActions [data-close]").onclick = () => $("#bkDlg").close();
+      $("#bkActions").querySelectorAll("[data-set]").forEach((btn) => btn.addEventListener("click", async () => {
+        if (btn.dataset.set === "cancelled" && !confirm("Cancel this booking? The berth becomes free for those nights.")) return;
+        await setStatus(id, btn.dataset.set);
+        $("#bkDlg").close();
+      }));
+      $("#bkDlg").showModal();
+    }
+
+    async function setStatus(id, status) {
+      const { error } = await db.from("moorings_bookings").update({ status }).eq("id", id);
+      if (error) return toast(friendly(error), true);
+      toast(`Marked ${STATUS[status].toLowerCase()}`);
+      load();
+    }
+
+    // ---------- moving through the calendar ----------
+    $("#prev").onclick = () => { from = addDays(from, -7); load(); };
+    $("#next").onclick = () => { from = addDays(from, 7); load(); };
+    $("#todayBtn").onclick = () => { from = today; load(); };
+    $("#from").addEventListener("change", (e) => { if (e.target.value) { from = e.target.value; load(); } });
+
+    if (db) boot(); else { $("#locked").hidden = false; $("#loginForm").hidden = true; }
+  </script>
+</body>
+</html>

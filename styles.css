@@ -225,6 +225,17 @@ h3 { font-size: 1.35rem; font-weight: 600; letter-spacing: -0.02em; line-height:
 .specimen__img--b { background: linear-gradient(135deg, #7a2e1f, #e0774a); }
 .specimen__img--c { background: linear-gradient(135deg, #12312b, #4fa87a); }
 .specimen__img--d { background: linear-gradient(135deg, #0d1b3d, #3a6fbf); }
+.specimen__img--e { background: linear-gradient(135deg, #10263a, #1f7a8c); }
+/* a fifth project spans the whole row */
+.specimen--wide { grid-column: 1 / -1; }
+.specimen--wide .specimen__img { aspect-ratio: 21 / 9; }
+.specimen--wide .mock-browser { left: 9%; top: 16%; width: 58%; }
+.specimen--wide .mock-phone { right: 12%; top: 11%; width: 15%; }
+@media (max-width: 720px) {
+  .specimen--wide .specimen__img { aspect-ratio: 16 / 10; }
+  .specimen--wide .mock-browser { left: 7%; top: 21%; width: 70%; }
+  .specimen--wide .mock-phone { right: 7%; top: 14%; width: 21%; }
+}
 .figcap { font-size: .92rem; margin-top: 1rem; display: flex; gap: .5rem; flex-wrap: wrap; align-items: baseline; color: var(--ink-soft); }
 .figcap span { font-family: var(--mono); font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; margin-right: .25rem; }
 .figcap b { color: var(--ink); font-weight: 600; }

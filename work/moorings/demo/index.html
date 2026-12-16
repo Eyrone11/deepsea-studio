@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moorings · Book a berth</title>
+  <meta name="description" content="Book a visitor berth at Saltmarsh Quay, a fictional marina. A demo booking system by deep.sea." />
+  <meta name="theme-color" content="#10263a" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310263a'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23e2572c' stroke-width='3'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <div class="notice" id="setupNotice" hidden>Moorings isn't connected to its database yet. Follow the steps in <b>README.md</b> in this folder.</div>
+  <p class="demo-note">Saltmarsh Quay is a fictional marina in a demo by <a href="../../../index.html">deep.sea</a>. No payment is taken.</p>
+
+  <header class="top">
+    <div class="wrap top__inner">
+      <a class="brand" href="index.html">
+        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#f5f1e8"/><circle cx="17" cy="17" r="8" fill="none" stroke="#e2572c" stroke-width="3.5"/><path d="M17 4v6M17 24v6M4 17h6M24 17h6" stroke="#10263a" stroke-width="2"/></svg>
+        <div>Moorings<small id="marinaName"></small></div>
+      </a>
+      <div class="top__right">
+        <a class="btn btn--small btn--light" id="harbourLink" href="harbour.html" hidden>Harbour office</a>
+        <div class="user" id="userArea"></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap hero">
+      <p class="eyebrow">Visitor berths</p>
+      <h1>Find your berth <em>for the night.</em></h1>
+      <p>Tell us when you're arriving and how long your boat is. We'll show the berths that fit and are free for your whole stay.</p>
+
+      <form class="search" id="searchForm">
+        <label class="field">Arriving<input type="date" id="arrive" required /></label>
+        <label class="field">Leaving<input type="date" id="depart" required /></label>
+        <label class="field">Boat length (metres)<input type="number" id="length" min="3" max="40" step="0.5" value="9" required /></label>
+        <button class="btn btn--buoy" type="submit">Find a berth</button>
+        <p class="search__note" id="searchNote">Stays can be 1 to 14 nights.</p>
+      </form>
+
+      <div class="strip">
+        <div class="strip__head"><h2>Free berths, next 14 nights</h2><span>Tap a night to search from it</span></div>
+        <div class="nights" id="nights" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="wrap block" id="results" hidden>
+      <div class="block__head">
+        <h2 id="resultsTitle">Free berths</h2>
+        <span class="muted" id="resultsSub"></span>
+      </div>
+      <div class="berths" id="berthList"></div>
+    </section>
+
+    <section class="wrap block" id="mine" hidden>
+      <div class="block__head"><h2>My <em>bookings</em></h2><span class="muted">Upcoming bookings can be cancelled until the day before arrival.</span></div>
+      <div class="bookings" id="myList"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap"><span id="marinaPhone"></span><span>Moorings is a demo by <a href="../../../index.html">deep.sea</a> · <a href="../index.html">How it was built</a></span></div>
+  </footer>
+
+  <!-- sign in / create account -->
+  <dialog id="authDlg">
+    <form class="dlg" id="authForm" method="dialog">
+      <h2 id="authTitle">Sign in to book</h2>
+      <p class="muted" id="authLead">You need an account so you can see and cancel your bookings later.</p>
+      <label class="field">Email<input type="email" id="authEmail" required autocomplete="email" /></label>
+      <label class="field">Password<input type="password" id="authPass" required minlength="6" autocomplete="current-password" /></label>
+      <p class="error" id="authError" role="alert"></p>
+      <div class="dlg__row">
+        <button class="btn btn--ghost" type="button" data-close>Cancel</button>
+        <button class="btn" type="submit" id="authSubmit">Sign in</button>
+      </div>
+      <p class="dlg__switch"><span id="authSwitchText">New here?</span> <button class="link" type="button" id="authSwitch">Create an account</button></p>
+    </form>
+  </dialog>
+
+  <!-- booking details -->
+  <dialog id="bookDlg">
+    <form class="dlg" id="bookForm" method="dialog">
+      <h2>Book berth <span id="bookCode"></span></h2>
+      <div class="dlg__summary" id="bookSummary"></div>
+      <label class="field">Boat name<input id="boatName" required maxlength="60" placeholder="e.g. Sea Biscuit" /></label>
+      <label class="field">Skipper's name<input id="skipper" required maxlength="80" autocomplete="name" /></label>
+      <label class="field">Phone (optional)<input id="phone" type="tel" maxlength="30" autocomplete="tel" /></label>
+      <p class="error" id="bookError" role="alert"></p>
+      <div class="dlg__row">
+        <button class="btn btn--ghost" type="button" data-close>Back</button>
+        <button class="btn btn--buoy" type="submit" id="bookSubmit">Confirm booking</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- confirmation -->
+  <dialog id="doneDlg">
+    <div class="dlg">
+      <div class="ticket">
+        <p class="eyebrow">You're booked</p>
+        <p class="ticket__ref" id="doneRef"></p>
+        <p id="doneText"></p>
+        <p class="muted">Keep this reference. You'll also find the booking under "My bookings".</p>
+      </div>
+      <div class="dlg__row"><button class="btn" type="button" data-close>Done</button></div>
+    </div>
+  </dialog>
+
+  <script type="module">
+    import { db, configured, MARINA, $, esc, todayISO, addDays, nightsBetween, niceDate, money, STATUS,
+             toast, friendly, currentUser, isStaff, signIn, signUp, signOut } from "./lib.js";
+
+    $("#marinaName").textContent = MARINA.name;
+    $("#marinaPhone").textContent = `${MARINA.name} · ${MARINA.phone}`;
+    if (!configured) $("#setupNotice").hidden = false;
+
+    const arrive = $("#arrive"), depart = $("#depart"), length = $("#length");
+    const today = todayISO();
+    arrive.min = today; depart.min = addDays(today, 1);
+    arrive.value = addDays(today, 1); depart.value = addDays(today, 3);
+    arrive.addEventListener("change", () => {
+      depart.min = addDays(arrive.value, 1);
+      if (depart.value <= arrive.value) depart.value = addDays(arrive.value, 2);
+    });
+
+    let user = null;
+    let pending = null;          // the berth someone picked before signing in
+    let lastSearch = null;
+
+    // close buttons inside dialogs
+    document.querySelectorAll("dialog [data-close]").forEach((b) => b.addEventListener("click", () => b.closest("dialog").close()));
+
+    // ---------- top bar ----------
+    async function renderUser() {
+      user = await currentUser();
+      const area = $("#userArea");
+      if (user) {
+        area.innerHTML = `<span>${esc(user.email)}</span><button class="btn btn--small btn--ghost" id="outBtn">Sign out</button>`;
+        $("#outBtn").onclick = async () => { await signOut(); toast("Signed out"); refreshAll(); };
+        $("#harbourLink").hidden = !(await isStaff());
+      } else {
+        area.innerHTML = `<button class="btn btn--small btn--light" id="inBtn">Sign in</button>`;
+        $("#inBtn").onclick = () => openAuth();
+        $("#harbourLink").hidden = true;
+      }
+    }
+
+    // ---------- 14-night strip ----------
+    async function renderNights() {
+      if (!db) return;
+      const { data, error } = await db.rpc("moorings_nightly_free", { p_from: today, p_days: 14 });
+      if (error) { $("#nights").innerHTML = `<p class="muted" style="grid-column:1/-1">Couldn&#39;t load availability right now.</p>`; return; }
+      $("#nights").innerHTML = data.map((n) => {
+        const share = n.total ? n.free / n.total : 0;
+        const cls = n.free === 0 ? "full" : share < 0.34 ? "low" : "";
+        return `<button type="button" class="night ${cls}" data-night="${n.night}" title="${n.free} of ${n.total} berths free">
+          ${esc(niceDate(n.night, { weekday: "short" }))}<b>${n.free}</b>${esc(niceDate(n.night, { day: "numeric", month: "short" }))}
+          <i style="width:${Math.round(share * 100)}%"></i></button>`;
+      }).join("");
+      document.querySelectorAll(".night").forEach((el) => el.addEventListener("click", () => {
+        arrive.value = el.dataset.night;
+        depart.min = addDays(el.dataset.night, 1);
+        if (depart.value <= arrive.value) depart.value = addDays(arrive.value, 2);
+        search();
+      }));
+    }
+
+    // ---------- search ----------
+    async function search(e) {
+      e?.preventDefault();
+      if (!db) return toast("The booking system isn't connected yet.", true);
+      const a = arrive.value, d = depart.value, len = Number(length.value);
+      const n = nightsBetween(a, d);
+      if (!a || !d || n < 1) return toast("Leaving must be after arriving.", true);
+      if (n > 14) return toast("Stays can be up to 14 nights.", true);
+      if (a < today) return toast("Arrival can't be in the past.", true);
+      if (!(len >= 3 && len <= 40)) return toast("Boat length should be between 3 and 40 metres.", true);
+
+      lastSearch = { a, d, len, n };
+      const { data, error } = await db.rpc("moorings_free_berths", { p_arrive: a, p_depart: d, p_length: len });
+      if (error) return toast(friendly(error), true);
+
+      $("#results").hidden = false;
+      $("#resultsTitle").innerHTML = data.length ? `${data.length} berth${data.length > 1 ? "s" : ""} <em>free</em>` : "No berths <em>free</em>";
+      $("#resultsSub").textContent = `${niceDate(a)} → ${niceDate(d)} · ${n} night${n > 1 ? "s" : ""} · ${len} m boat`;
+      $("#berthList").innerHTML = data.length
+        ? data.map((b) => `
+          <article class="berth">
+            <div class="berth__top"><span class="berth__code">${esc(b.code)}</span><span class="tag">Pontoon ${esc(b.pontoon)}</span></div>
+            <ul><li>Boats up to <b>${b.max_length_m} m</b></li><li>${b.has_power ? "Shore power and water" : "Water only, no shore power"}</li><li>${money(b.price_per_night_pence)} a night</li></ul>
+            <div class="berth__price"><span class="muted">${n} night${n > 1 ? "s" : ""}</span><b>${money(n * b.price_per_night_pence)}</b></div>
+            <button class="btn" data-book='${esc(JSON.stringify({ id: b.id, code: b.code, price: b.price_per_night_pence }))}'>Book ${esc(b.code)}</button>
+          </article>`).join("")
+        : `<div class="empty">Every berth that fits a ${len} m boat is taken for those nights. Try other dates, or tap a night with more free berths above.</div>`;
+      document.querySelectorAll("[data-book]").forEach((btn) => btn.addEventListener("click", () => startBooking(JSON.parse(btn.dataset.book))));
+      $("#results").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    $("#searchForm").addEventListener("submit", search);
+
+    // ---------- sign in / create account ----------
+    let mode = "in";
+    function setMode(m) {
+      mode = m;
+      $("#authTitle").textContent = m === "in" ? "Sign in to book" : "Create an account";
+      $("#authSubmit").textContent = m === "in" ? "Sign in" : "Create account";
+      $("#authSwitchText").textContent = m === "in" ? "New here?" : "Already have an account?";
+      $("#authSwitch").textContent = m === "in" ? "Create an account" : "Sign in instead";
+      $("#authPass").autocomplete = m === "in" ? "current-password" : "new-password";
+      $("#authError").textContent = "";
+    }
+    function openAuth() { setMode("in"); $("#authDlg").showModal(); }
+    $("#authSwitch").onclick = () => setMode(mode === "in" ? "up" : "in");
+    $("#authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = $("#authEmail").value.trim(), pass = $("#authPass").value;
+      $("#authSubmit").disabled = true; $("#authError").textContent = "";
+      try {
+        if (mode === "in") {
+          await signIn(email, pass);
+        } else {
+          const signedIn = await signUp(email, pass);
+          if (!signedIn) {
+            $("#authError").textContent = "";
+            $("#authDlg").close();
+            toast("Almost there: check your email and click the link to confirm, then come back and book.");
+            return;
+          }
+        }
+        $("#authDlg").close();
+        await refreshAll();
+        if (pending) { const p = pending; pending = null; startBooking(p); }
+      } catch (err) {
+        $("#authError").textContent = friendly(err);
+      } finally {
+        $("#authSubmit").disabled = false;
+      }
+    });
+
+    // ---------- booking ----------
+    let picked = null;
+    async function startBooking(berth) {
+      if (!user) { pending = berth; openAuth(); return; }
+      picked = berth;
+      const { a, d, len, n } = lastSearch;
+      $("#bookCode").textContent = berth.code;
+      $("#bookSummary").innerHTML = `<span>${esc(niceDate(a, { weekday: "long", day: "numeric", month: "long" }))} → ${esc(niceDate(d, { weekday: "long", day: "numeric", month: "long" }))}</span>
+        <span>${n} night${n > 1 ? "s" : ""} · ${len} m boat</span><b>${money(n * berth.price)}</b><span class="muted">Pay at the harbour office on arrival.</span>`;
+      $("#bookError").textContent = "";
+      $("#bookDlg").showModal();
+      $("#boatName").focus();
+    }
+    $("#bookForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const { a, d, len } = lastSearch;
+      $("#bookSubmit").disabled = true; $("#bookError").textContent = "";
+      const { data, error } = await db.from("moorings_bookings").insert({
+        berth_id: picked.id, arrive: a, depart: d, boat_length_m: len,
+        boat_name: $("#boatName").value.trim(), skipper_name: $("#skipper").value.trim(),
+        phone: $("#phone").value.trim() || null,
+      }).select("reference, total_pence").single();
+      $("#bookSubmit").disabled = false;
+      if (error) { $("#bookError").textContent = friendly(error); return; }
+      $("#bookDlg").close();
+      $("#bookForm").reset();
+      $("#doneRef").textContent = data.reference;
+      $("#doneText").textContent = `Berth ${picked.code}, ${niceDate(a)} → ${niceDate(d)}. ${money(data.total_pence)}, paid on arrival.`;
+      $("#doneDlg").showModal();
+      search(); renderNights(); renderMine();
+    });
+
+    // ---------- my bookings ----------
+    async function renderMine() {
+      if (!user || !db) { $("#mine").hidden = true; return; }
+      const { data, error } = await db.from("moorings_bookings")
+        .select("id, reference, arrive, depart, boat_name, boat_length_m, total_pence, status, moorings_berths(code, pontoon)")
+        .order("arrive", { ascending: false }).limit(30);
+      if (error) { toast(friendly(error), true); return; }
+      $("#mine").hidden = false;
+      $("#myList").innerHTML = data.length ? data.map((b) => {
+        const n = nightsBetween(b.arrive, b.depart);
+        const canCancel = b.status === "confirmed" && b.arrive > today;
+        const tag = { confirmed: "tag", arrived: "tag tag--ok", departed: "tag tag--grey", cancelled: "tag tag--buoy" }[b.status];
+        return `<article class="booking ${b.status === "cancelled" ? "is-cancelled" : ""}">
+          <div class="booking__berth">${esc(b.moorings_berths?.code ?? "?")}</div>
+          <div><h3>${esc(b.boat_name)} <span class="muted">· ${b.boat_length_m} m</span></h3>
+            <p>${esc(niceDate(b.arrive))} → ${esc(niceDate(b.depart))} · ${n} night${n > 1 ? "s" : ""} · ${esc(b.reference)}</p></div>
+          <div class="booking__side"><span class="${tag}">${STATUS[b.status]}</span><b>${money(b.total_pence)}</b>
+            ${canCancel ? `<button class="btn btn--small btn--ghost" data-cancel="${b.id}">Cancel</button>` : ""}</div>
+        </article>`;
+      }).join("") : `<div class="empty">No bookings yet. Search above to find a berth.</div>`;
+      document.querySelectorAll("[data-cancel]").forEach((btn) => btn.addEventListener("click", async () => {
+        if (!confirm("Cancel this booking? The berth will be freed for other boats.")) return;
+        const { error } = await db.from("moorings_bookings").update({ status: "cancelled" }).eq("id", btn.dataset.cancel);
+        if (error) return toast(friendly(error), true);
+        toast("Booking cancelled");
+        renderMine(); renderNights(); if (lastSearch) search();
+      }));
+    }
+
+    async function refreshAll() {
+      await renderUser();
+      renderNights();
+      renderMine();
+    }
+    db?.auth.onAuthStateChange((event) => { if (event === "SIGNED_IN" || event === "SIGNED_OUT") refreshAll(); });
+    refreshAll();
+  </script>
+</body>
+</html>
