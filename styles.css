@@ -113,7 +113,7 @@ h3 { font-size: 1.35rem; font-weight: 600; letter-spacing: -0.02em; line-height:
 .nav__links { display: flex; align-items: center; gap: 2.1rem; }
 .nav__links a:not(.btn) { font-size: 0.95rem; transition: color .2s; }
 .nav__links a:not(.btn) i { font-family: var(--serif); color: var(--mist); margin-right: .15rem; }
-.nav__links a:not(.btn):hover { color: var(--glow); }
+.nav__links a:not(.btn):hover, .nav__links a.on { color: var(--glow); }
 .nav__toggle { display: none; background: none; border: 0; cursor: pointer; width: 32px; height: 32px; }
 .nav__toggle span { display: block; height: 2px; background: var(--foam); margin: 7px 4px; transition: transform .3s; }
 .nav__toggle.open span:first-child { transform: translateY(4.5px) rotate(45deg); }

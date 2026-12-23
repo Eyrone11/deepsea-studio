@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Eyron Sabio · deep.sea</title>
+  <meta name="description" content="Eyron Sabio, the developer behind deep.sea: why this portfolio exists and what it is for." />
+  <meta name="theme-color" content="#121b1f" />
+  <link rel="canonical" href="https://deepsea-studio.netlify.app/about/" />
+  <meta property="og:type" content="profile" />
+  <meta property="og:url" content="https://deepsea-studio.netlify.app/about/" />
+  <meta property="og:site_name" content="deep.sea" />
+  <meta property="og:title" content="About Eyron Sabio · deep.sea" />
+  <meta property="og:description" content="The developer behind deep.sea, and why it exists." />
+  <meta property="og:image" content="https://deepsea-studio.netlify.app/share.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://deepsea-studio.netlify.app/share.jpg" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23071219'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%233ee0c8'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css" />
+  <style>
+    .cs-hero { padding: 9rem 0 5rem; background: linear-gradient(180deg, #0a1a23 0%, var(--abyss) 70%, #040b10 100%); }
+    .cs-hero .back { font-family: var(--mono); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--mist); display: inline-block; margin-bottom: 2.5rem; }
+    .cs-hero .back:hover { color: var(--glow); }
+    .cs-hero__grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 3rem; align-items: end; position: relative; z-index: 1; }
+    .cs-hero .hero__lead { margin: 1.75rem 0 0; }
+    .facts { border-top: 1px solid var(--abyss-line); }
+    .facts div { display: grid; grid-template-columns: 110px 1fr; gap: 1rem; padding: .85rem 0; border-bottom: 1px solid var(--abyss-line); font-size: .95rem; }
+    .facts dt { font-family: var(--mono); font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--mist); padding-top: .2rem; }
+    .demo-note { display: inline-flex; gap: .6rem; align-items: center; font-family: var(--mono); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase;
+      border: 1px solid rgba(62,224,200,.4); color: var(--glow); border-radius: 999px; padding: .4rem .9rem; margin-top: 2rem; }
+
+    .browser { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--ink-line); background: #fff; box-shadow: 0 40px 80px -40px rgba(15,26,32,.45); }
+    .browser__bar { display: flex; align-items: center; gap: .45rem; padding: .7rem .9rem; background: var(--sand-2); border-bottom: 1px solid var(--ink-line); }
+    .browser__bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--panel); }
+    .browser__bar span { margin-left: .75rem; flex: 1; max-width: 360px; background: var(--sand); border-radius: 999px; padding: .2rem .9rem; font-family: var(--mono); font-size: .7rem; color: var(--ink-soft); }
+    .browser iframe { width: 100%; height: 720px; border: 0; display: block; }
+    .figrow { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 1rem; }
+
+    .brief { display: grid; grid-template-columns: 1fr 2fr; gap: 3rem; padding: 3rem 0; border-top: 1px solid var(--ink-line); }
+    .brief:last-child { border-bottom: 1px solid var(--ink-line); }
+    .brief h3 { font-size: 1.8rem; }
+    .brief p, .brief li { color: var(--ink-soft); font-size: 1.08rem; }
+    .brief p + p { margin-top: 1rem; }
+    .brief ul li { padding: .6rem 0; border-bottom: 1px dashed var(--ink-line); }
+    .brief ul li b { color: var(--ink); font-weight: 600; }
+    .brief ul li::before { content: "—"; color: var(--glow-deep); margin-right: .6rem; }
+    .stack { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; }
+    .stack span { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--ink-line); border-radius: 999px; padding: .35rem .8rem; color: var(--ink-soft); }
+
+    .next { text-align: left; }
+    .next .hero__cta { margin-top: 2.5rem; }
+    @media (max-width: 980px) {
+      .cs-hero__grid, .brief { grid-template-columns: 1fr; gap: 1.5rem; }
+      .browser iframe { height: 640px; }
+    }
+    .browser--phone { max-width: 440px; margin: 0 auto; border-radius: 36px; border: 10px solid #0b161d; }
+    .browser--phone .browser__bar { display: none; }
+    .browser--phone iframe { height: 780px; }
+    .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .shots figure { margin: 0; }
+    .shots img { width: 100%; display: block; border-radius: var(--radius); border: 1px solid var(--ink-line); box-shadow: 0 30px 60px -40px rgba(15,26,32,.45); }
+    .shots__wide { grid-column: 1 / -1; }
+    .shots figcaption { margin-top: .75rem; font-size: .92rem; color: var(--ink-soft); }
+    .shots figcaption span { font-family: var(--mono); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--glow-deep); margin-right: .4rem; }
+    .code { margin-top: 2.5rem; border-radius: var(--radius); overflow: hidden; background: var(--abyss); color: var(--foam); }
+    .code__bar { display: flex; justify-content: space-between; padding: .7rem 1.1rem; font-family: var(--mono); font-size: .7rem; letter-spacing: .08em; color: var(--mist); border-bottom: 1px solid rgba(255,255,255,.08); }
+    .code pre { margin: 0; padding: 1.3rem 1.2rem; overflow-x: auto; font-family: var(--mono); font-size: .82rem; line-height: 1.65; }
+    .code i { color: var(--glow); font-style: normal; opacity: .75; }
+    @media (max-width: 980px) { .shots { grid-template-columns: 1fr; } }
+    .loop { counter-reset: s; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 2rem; }
+    .loop li { list-style: none; border-top: 2px solid var(--glow-deep); padding-top: .9rem; color: var(--ink-soft); font-size: .98rem; }
+    .loop li::before { counter-increment: s; content: "0" counter(s); display: block; font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; color: var(--glow-deep); margin-bottom: .4rem; }
+    .loop li b { color: var(--ink); display: block; margin-bottom: .2rem; }
+    .shots--chat { grid-template-columns: 1.6fr 1fr; align-items: start; }
+    .shots--chat figure:nth-child(2) img { max-width: 250px; margin: 0 auto; }
+    .shots--chat figure:nth-child(2) figcaption { text-align: center; }
+    @media (max-width: 980px) { .loop { grid-template-columns: 1fr 1fr; } .shots--chat { grid-template-columns: 1fr; } }
+    .me { margin: 0; position: relative; justify-self: end; width: min(360px, 100%); }
+    .me img { width: 100%; height: auto; display: block; border-radius: var(--radius); border: 1px solid var(--abyss-line); box-shadow: 0 40px 80px -30px rgba(0,0,0,.6); }
+    .me img { outline: 1px solid rgba(62,224,200,.35); outline-offset: 10px; }
+    .me figcaption { margin-top: .9rem; font-family: var(--mono); font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--mist); }
+    .about-grid { align-items: center; }
+    .facts a { color: var(--glow); }
+    .me figcaption { margin-top: 1.4rem; }
+    @media (max-width: 980px) { .me { justify-self: start; width: min(260px, 70%); order: -1; margin: .5rem 0 1rem 10px; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav" id="top">
+    <div class="container nav__inner">
+      <a href="../index.html" class="logo">deep<span class="dot">.</span>sea</a>
+      <nav class="nav__links" id="navLinks">
+        <a href="../index.html#services"><i>i.</i> Services</a>
+        <a href="../index.html#work"><i>ii.</i> Work</a>
+        <a href="../index.html#process"><i>iii.</i> Process</a>
+        <a href="../index.html#pricing"><i>iv.</i> Pricing</a>
+        <a href="index.html" class="on"><i>v.</i> About</a>
+        <a href="../index.html#contact" class="btn btn--outline btn--small">Start a dive</a>
+      </nav>
+      <button class="nav__toggle" id="navToggle" aria-label="Toggle menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="cs-hero dark">
+      <div class="container">
+        <a class="back" href="../index.html">← Back to deep.sea</a>
+        <p class="label reveal"><span>Fig. 0</span><b class="rule"></b>The diver · About</p>
+        <div class="cs-hero__grid about-grid">
+          <div>
+            <h1 class="display reveal">Hi, I&rsquo;m <em>Eyron</em><span class="dot">.</span></h1>
+            <p class="hero__lead reveal">I&rsquo;m Eyron Sabio, a full-stack developer with a background in data analysis, and the person behind deep.sea. I build web apps end to end, from the database and server to the pages people use.</p>
+            <dl class="facts reveal" style="margin-top:2rem">
+              <div><dt>Based in</dt><dd>Sariaya, Quezon, Philippines</dd></div>
+              <div><dt>Work</dt><dd>Software engineer · Data analyst</dd></div>
+              <div><dt>Focus</dt><dd>Full-stack web apps · Laravel, PHP, JavaScript</dd></div>
+              <div><dt>Studied</dt><dd>BS Information Technology, 2020 &ndash; 2024</dd></div>
+            </dl>
+          </div>
+          <figure class="me reveal">
+            <img src="img/eyron-sabio.jpg" alt="Portrait of Eyron Sabio in a white shirt, smiling" width="512" height="688" />
+            <figcaption>Fig. 0.1 — The diver, at the surface</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section light">
+      <div class="container">
+        <p class="label reveal"><span>The brief</span><b class="rule"></b>Why · What for · How</p>
+        <div class="brief reveal"><h3>Why I built it</h3><div><p>A resume can only list skills. I wanted a place that shows them: real projects you can open, click through and read the code of.</p><p>Each project here started as a question I wanted to answer properly. How do you stop two people booking the same berth? How should an AI helper work in a shop without taking over? Building complete products is how I learn.</p></div></div>
+        <div class="brief reveal"><h3>What it&rsquo;s for</h3><div><ul>
+          <li><b>For employers</b>: a quick way to see how I plan, build, test and explain my work.</li>
+          <li><b>For clients</b>: the studio pages show the kind of websites, web apps and shops I can build for a business, and how a project runs from start to launch.</li>
+          <li><b>For me</b>: a place to keep building, try new tools and keep a record of what I have learned.</li>
+        </ul></div></div>
+        <div class="brief reveal"><h3>How it&rsquo;s made</h3><div><p>The site itself is hand-built HTML, CSS and JavaScript with an ocean theme, with no template. Each project uses the tools that fit it: Laravel for the shops and the booking system, Supabase for the dive app, and Claude for the bookseller assistant.</p><p>The clients and businesses in the projects are made up, so each case study is clearly marked as a demo. The code behind them is real and tested.</p><div class="stack"><span>Laravel</span><span>PHP</span><span>JavaScript</span><span>HTML &amp; CSS</span><span>MySQL</span><span>Supabase</span><span>Figma</span><span>Python</span></div></div></div>
+      </div>
+    </section>
+
+    <section class="section light light--alt">
+      <div class="container">
+        <p class="label reveal"><span>The descent</span><b class="rule"></b>How I got here</p>
+        <h2 class="display reveal" style="max-width:820px">From IT support to building the <em>whole</em> thing<span class="dot">.</span></h2>
+        <ol class="loop reveal">
+          <li><b>2020 &ndash; 2024 · Study</b>BS Information Technology. Hackathon champion in 2024, and team lead on an IoT recycling machine for our capstone.</li>
+          <li><b>2024 · Support &amp; data</b>IT support intern at a country club, then a data analyst for a global shipping line.</li>
+          <li><b>2025 · Building</b>Freelance web developer, then data analyst and engineer at a law firm, automating reports.</li>
+          <li><b>2026 · Software engineer</b>Building web apps as a software engineer for a US-based client.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section dark next">
+      <div class="specks specks--soft" aria-hidden="true"></div>
+      <div class="container" style="position:relative;z-index:1">
+        <p class="label reveal"><span>Next</span><b class="rule"></b>Say hello</p>
+        <h2 class="display reveal">Have a project <em>down there</em><span class="dot">?</span></h2>
+        <div class="hero__cta reveal">
+          <a href="../index.html#contact" class="btn">Start a project</a>
+          <a href="../index.html#work" class="link">See the work</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer dark">
+    <div class="container">
+      <div class="ruler" aria-hidden="true"></div>
+      <div class="caption-row">
+        <span>© <span id="year"></span> deep.sea. All rights reserved.</span>
+        <span>Fig. ∞ — Seabed reached. Still diving.</span>
+      </div>
+    </div>
+    <svg class="seabed" viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  </footer>
+
+  <script src="../script.js"></script>
+</body>
+</html>
